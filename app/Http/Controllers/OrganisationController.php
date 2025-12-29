@@ -78,10 +78,11 @@ class OrganisationController extends Controller
     public function recommended() {
         $threshold = now()->subDays(365)->format('Y-m-d');
 
-        $organisations = Organisation::query()
+        // First query: Get organisation IDs that meet the criteria
+        $organisationIdsQuery = Organisation::query()
             ->join('organisation_members', 'organisation_members.organisation_id', '=', 'organisations.id')
             ->select(
-                'organisations.*',
+                'organisations.id',
                 DB::raw('count(organisation_members.id) as membership_count'),
                 DB::raw('max(organisation_members.modified) as recent_membership')
             )
@@ -91,10 +92,17 @@ class OrganisationController extends Controller
                 $userOrganisationIds = $user->memberships()->get()->pluck('organisation_id');
                 $query->whereNotIn('organisation_members.organisation_id', $userOrganisationIds);
             })
-            ->groupBy(DB::raw('organisations.id'))
+            ->groupBy('organisations.id')
             ->having('membership_count', '>', 5)
             // ->havingRaw(DB::raw("DATE(recent_membership) > '{$threshold}'"))
-            ->limit(10)
+            ->orderByDesc('recent_membership')
+            ->limit(10);
+
+        $organisationIds = $organisationIdsQuery->pluck('organisations.id');
+
+        // Second query: Fetch full organisation data for the selected IDs
+        $organisations = Organisation::query()
+            ->whereIn('id', $organisationIds)
             ->with(['organisationType'])
             ->get();
 
