@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ContributionRequest;
 use App\Http\Resources\ContributionResource;
 use App\Models\Contribution;
+use App\Models\ContributionType;
+use App\Models\Currency;
 use App\Models\SmsAccountMessage;
+use App\Services\ContributionService;
+use Illuminate\Http\Request;
 use LaravelApiBase\Http\Controllers\ApiControllerBehavior;
 
 /**
@@ -18,9 +22,34 @@ class ContributionController extends Controller
         update as apiUpdate;
     }
 
+    private ContributionService $contributionService;
+
     public function __construct(Contribution $contribution) {
         $this->setApiModel($contribution);
         $this->setApiResource(ContributionResource::class);
+
+        $this->contributionService = app()->make('App\Services\ContributionService');
+    }
+
+    public function index(Request $request)
+    {
+        $dataModel = (new Contribution())->getAll($request);
+        
+        $resource = ContributionResource::collection($dataModel);
+
+        $organisationMemberId = $request->get('organisation_member_id');
+
+        if( $organisationMemberId ) {
+            $resource->additional([
+                'filterOptions' => [
+                    'available_years' => $this->contributionService->getContributionYearsForMember($organisationMemberId),
+                    'payment_types' => $this->contributionService->getContributionTypesForMember($organisationMemberId),
+                    'currencies' => $this->contributionService->getContributionCurrenciesForMember($organisationMemberId),
+                ]
+            ]);
+        }
+
+        return $resource;
     }
 
     /**
@@ -49,10 +78,6 @@ class ContributionController extends Controller
      * Get Available Years
      */
     public function getAvailableContributionYears(){
-        return collect(SmsAccountMessage::withoutGlobalScopes()->latestYears()->get()->pluck('year'))
-            ->merge( Contribution::getLatestYears()->get()->pluck('year') )
-            ->unique()
-            ->values()
-            ->all();
+        return $this->contributionService->getAvailableContributionYears();
     }
 }
