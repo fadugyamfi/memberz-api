@@ -8,9 +8,11 @@ use App\Traits\HasCakephpTimestamps;
 use App\Traits\LogModelActivity;
 use App\Traits\SoftDeletesWithDeletedFlag;
 use Database\Factories\Events\CalendarFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use NunoMazer\Samehouse\BelongsToTenants;
 
+// #[ObservedBy(\App\Observers\Events\CalendarObserver::class)]
 class Calendar extends ApiModel
 {
 

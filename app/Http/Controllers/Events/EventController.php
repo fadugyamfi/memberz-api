@@ -10,7 +10,7 @@ use App\Models\Events\Event;
 use App\Models\Events\EventAttendee;
 use App\Models\OrganisationMember;
 use App\Services\Events\EventStatisticsService;
-use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Landlord;

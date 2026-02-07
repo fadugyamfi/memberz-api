@@ -17,8 +17,8 @@ class EventResource extends ApiResource {
     {
         $data = array_merge(parent::toArray($request), [
             'organisation_calendar' => $this->calendar,
-            'session_count' => $this->sessions()->count(),
-            'attendee_count' => $this->attendees()->count(),
+            'session_count' => $this->sessions()?->count() ?? 0,
+            'attendee_count' => $this->attendees()?->count() ?? 0,
             'statistics' => $this->when( !empty($this->statistics), $this->statistics)
         ]);
 

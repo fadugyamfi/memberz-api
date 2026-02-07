@@ -9,11 +9,13 @@ use App\Traits\LogModelActivity;
 use App\Traits\SoftDeletesWithActiveFlag;
 use Carbon\Carbon;
 use Database\Factories\Events\EventFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use NunoMazer\Samehouse\BelongsToTenants;
 use Spatie\Activitylog\LogOptions;
 
+#[ObservedBy(\App\Observers\Events\EventObserver::class)]
 class Event extends ApiModel
 {
 
