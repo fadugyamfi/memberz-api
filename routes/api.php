@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Accounts\AccountActivationController;
+use App\Http\Controllers\Accounts\AccountPasswordChangeController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankController;
@@ -233,6 +235,9 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
     Route::controller(AnniversaryController::class)->group(function () {
         Route::get('organisation_member_anniversaries/upcoming', 'index');
     });
+
+    Route::post('organisation_accounts/{organisationAccount}/activations', AccountActivationController::class);
+    Route::post('organisation_accounts/{organisationAccount}/password_changes', AccountPasswordChangeController::class);
 
     Route::apiResource('organisation_accounts', OrganisationAccountController::class);
     Route::apiResource('organisation_branches', OrganisationBranchController::class);

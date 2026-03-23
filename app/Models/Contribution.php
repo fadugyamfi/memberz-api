@@ -27,7 +27,13 @@ class Contribution extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'organisation_member_id', 'module_contribution_type_id', 'module_contribution_receipt_id', 'description', 'week', 'month', 'year', 'module_contribution_payment_type_id', 'cheque_status', 'cheque_number', 'bank_id', 'amount', 'currency_id', 'organisation_file_import_id', 'created', 'modified', 'active'];
+    protected $fillable = [
+        'organisation_id', 'organisation_member_id', 'module_contribution_type_id', 
+        'module_contribution_receipt_id', 'description', 'week', 'month', 'year', 
+        'module_contribution_payment_type_id', 'cheque_status', 'cheque_number', 
+        'bank_id', 'amount', 'currency_id', 'organisation_file_import_id', 
+        'created', 'modified', 'active'
+    ];
 
     /**
      * The attributes excluded from the model's JSON form.

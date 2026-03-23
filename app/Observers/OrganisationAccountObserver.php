@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\OrganisationAccount;
 use App\Models\OrganisationMember;
 use App\Models\OrganisationMemberCategory;
+use Illuminate\Support\Facades\Auth;
 
 class OrganisationAccountObserver
 {
@@ -41,7 +42,7 @@ class OrganisationAccountObserver
         if( !$existingMember ) {
             $adminOrgAccount = OrganisationAccount::where([
                 'organisation_id' => $organisation_id,
-                'member_account_id' => auth()->id()
+                'member_account_id' => Auth::id()
             ])->first();
 
             OrganisationMember::create([

@@ -28,7 +28,7 @@ class OrganisationAccountRoleChanged extends BaseNotification
         $this->setNotificationTypeByName('organisation_account_role_changed')->withParameters([
             '{member_name}' => $this->getMemberName($notifiable),
             '{org_name}' => $this->organisation->name,
-            '{role_name}' => $this->role->name
+            '{role_name}' => $this->organisationRole->name
         ]);
 
         return parent::toArray($notifiable);

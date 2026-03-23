@@ -17,9 +17,9 @@ class OrganisationSettingTypesTableSeeder extends Seeder
     {
 
 
-        DB::table('organisation_setting_types')->delete();
+        // DB::table('organisation_setting_types')->delete();
 
-        DB::table('organisation_setting_types')->insert(array (
+        DB::table('organisation_setting_types')->insertOrIgnore(array (
             0 =>
             array (
                 'id' => 2,
@@ -56,7 +56,7 @@ class OrganisationSettingTypesTableSeeder extends Seeder
             array (
                 'id' => 10,
                 'name' => 'org_contribution_receipt_postfix',
-                'description' => 'Prefix for organization receipts',
+                'description' => 'Postfix for organization receipts',
                 'type' => 'text',
                 'default' => NULL,
             ),
@@ -99,6 +99,14 @@ class OrganisationSettingTypesTableSeeder extends Seeder
                 'description' => 'Indicates the organisation has reached max capacity and been flagged',
                 'type' => 'flag',
                 'default' => '0',
+            ),
+            10 =>
+            array (
+                'id' => 16,
+                'name' => 'custom_fields',
+                'description' => 'A JSON array of custom fields to be used in the system',
+                'type' => 'text',
+                'default' => '[]',
             ),
         ));
 

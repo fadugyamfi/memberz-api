@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChangeAccountPasswordRequest;
 use App\Http\Requests\OrganisationAccountRequest;
 use App\Http\Resources\OrganisationAccountResource;
 use App\Models\OrganisationAccount;
@@ -60,5 +61,34 @@ class OrganisationAccountController extends Controller
         }
 
         return new OrganisationAccountResource($account);
+    }
+
+    public function resendInvitation(int $id) {
+        $account = OrganisationAccount::find($id);
+
+        if( !$account ) {
+            return response()->json(['message' => 'Account not found'], 404);
+        }
+
+        $account->sendAccountCreatedNotification();
+
+        return response()->json(['message' => 'Invitation resent']);
+    }
+
+    public function changePassword(ChangeAccountPasswordRequest $request, int $id) {
+        $account = OrganisationAccount::find($id);
+
+        if( !$account ) {
+            return response()->json(['message' => 'Account not found'], 404);
+        }
+
+        $account->memberAccount->update([
+            'password' => bcrypt($request->input('password'))
+        ]);
+
+        // send notification to user that their password has been changed
+        $account->memberAccount->sendPasswordChangedNotification();
+
+        return response()->json(['message' => 'Password updated']);
     }
 }

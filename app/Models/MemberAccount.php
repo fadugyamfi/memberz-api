@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Mail\PasswordReset;
+use App\Notifications\PasswordChangedNotification;
 use App\Traits\SoftDeletesWithActiveFlag;
 use App\Traits\HasCakephpTimestamps;
 use Exception;
@@ -207,6 +208,12 @@ class MemberAccount extends Authenticatable implements ApiModelInterface, JWTSub
     public function sendPasswordResetNotification($token)
     {
         Mail::to($this->username)->send(new PasswordReset($this->username, $token));
+    }
+
+    public function sendPasswordChangedNotification()
+    {
+        // send notification to user that their password has been changed
+        $this->notify(new PasswordChangedNotification());
     }
 
     public function unsentNotifications()
