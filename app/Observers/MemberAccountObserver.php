@@ -27,6 +27,15 @@ class MemberAccountObserver
         $memberAccount->email_verification_token = Str::random(30);
     }
 
+    public function updating(MemberAccount $memberAccount)
+    {
+        if ($memberAccount->password && !preg_match('/^\$2y\$/', $memberAccount->password)) {
+            $memberAccount->password = bcrypt($memberAccount->password);
+        }
+
+        $memberAccount->email_verification_token = Str::random(30);
+    }
+
     public function created(MemberAccount $member_account)
     {
         $this->logger->logNewAccountRegistered($member_account);
