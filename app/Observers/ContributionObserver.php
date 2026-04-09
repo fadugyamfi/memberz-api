@@ -40,17 +40,7 @@ class ContributionObserver
             $contribution->shouldSendSmsNotification = $this->shouldSendSmsNotification();
         } 
 
-        $receipt_dt = $this->getReceiptDate($contribution->module_contribution_receipt_id);
-
-        $existingSummaryRecord = $this->getContributionSummaryRecord($receipt_dt, $contribution);
-        $sumAmount = $this->getSumOfContributionAmount($receipt_dt, $contribution);
-
-        if (!$existingSummaryRecord) {
-            (new ContributionSummary())->createSummary($receipt_dt, $sumAmount, $contribution);
-        } else {
-            $existingSummaryRecord->amount = $sumAmount;
-            $existingSummaryRecord->save();
-        }
+        $this->updateContributionSummary($contribution);
 
         // attempt sending an sms notification. Will cancel out if conditions are not met
         if( $contribution->shouldSendSmsNotification ) {
@@ -64,6 +54,24 @@ class ContributionObserver
             'receipt_no' => request()->receipt_no
         ]);
         $contribution->contributionReceipt->save();
+        $this->updateContributionSummary($contribution);
+    }
+
+    public function deleted(Contribution $contribution) {
+        $this->updateContributionSummary($contribution);
+    }
+
+    private function updateContributionSummary(Contribution $contribution) {
+        $receipt_dt = $this->getReceiptDate($contribution->module_contribution_receipt_id);
+        $existingSummaryRecord = $this->getContributionSummaryRecord($receipt_dt, $contribution);
+        $sumAmount = $this->getSumOfContributionAmount($receipt_dt, $contribution);
+
+        if ($existingSummaryRecord) {
+            $existingSummaryRecord->amount = $sumAmount;
+            $existingSummaryRecord->save();
+        } else {
+            (new ContributionSummary())->createSummary($receipt_dt, $sumAmount, $contribution);
+        }
     }
 
     private function getSumOfContributionAmount(string $receipt_dt, Contribution $contribution): float {
