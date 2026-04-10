@@ -80,4 +80,20 @@ class OrganisationSetting extends ApiModel
 
         return $setting->value ?? "05:00";
     }
+
+    public static function getCustomFieldsForOrganisation( $organisation_id ) {
+        return self::where([
+            'organisation_setting_type_id' => OrganisationSettingType::CUSTOM_FIELDS,
+            'organisation_id' => $organisation_id
+        ])->latest()->first();
+    }
+
+    public static function getCustomFieldNamesForOrganisation( $organisation_id ) {
+        $customFields = self::getCustomFieldsForOrganisation($organisation_id)?->value;
+        
+        // decode the json string to get the field names as an array
+        $fields = json_decode($customFields, true);
+
+        return collect($fields)->pluck('name');
+    }
 }
