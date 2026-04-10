@@ -132,13 +132,13 @@ class ContributionSummary extends ApiModel
         return $query->getReportByYear($year, $contribution_type_id)->getByMonth($month);
     }
 
-    public function createSummary(string $receipt_dt, $amount = 0.0, Contribution $contribution = null): void
+    public function createSummary(string $receipt_dt, $amount = 0.0, Contribution $contribution): self
     {
         $week = $this->getWeeks($receipt_dt, 'Monday');
         $year = date('Y', strtotime($receipt_dt));
         $month = date('m', strtotime($receipt_dt));
 
-        self::create([
+        return self::create([
             'organisation_id' => $contribution->organisation_id,
             'receipt_dt' => $receipt_dt,
             'module_contribution_type_id' => $contribution->module_contribution_type_id,

@@ -39,6 +39,7 @@ class SendSMSReceipt implements ShouldQueue
     {
         if( !$this->contribution->isMemberSpecific() ) {
             Log::debug("Cannot send SMS Receipt: Contribution is not Member Specific");
+            return;
         }
 
         if( !$this->organisationSmsNotificationSettingEnabled($this->contribution->organisation_id) ) {

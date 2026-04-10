@@ -120,15 +120,6 @@ class Contribution extends ApiModel
         return $query->where( $this->getTable() . '.module_contribution_type_id', $contribution_type_id);
     }
 
-    public function summarize() : Builder {
-        $receipt_ids = ContributionReceipt::whereDate('receipt_dt', $this->contributionReceipt->receipt_dt)->pluck('id');
-
-        return $this->query()
-            ->byCurrencyId($this->currency_id)
-            ->where('module_contribution_type_id', $this->module_contribution_type_id)
-            ->whereIn('module_contribution_receipt_id', $receipt_ids);
-    }
-
     public function isMemberSpecific() {
         return $this->contributionType?->member_required == 'Required';
     }
@@ -181,5 +172,29 @@ class Contribution extends ApiModel
         }
 
         return $builder;
+    }
+
+    public function summarize(): ContributionSummary
+    {
+        $receipt_dt = $this->contributionReceipt?->receipt_dt;
+        
+        if( !$receipt_dt ) {
+            throw new \Exception('Receipt date is required to generate contribution summary');
+        } 
+
+        $week = $this->getWeeks($receipt_dt, 'Monday');
+        $year = date('Y', strtotime($receipt_dt));
+        $month = date('m', strtotime($receipt_dt));
+
+        return ContributionSummary::create([
+            'organisation_id' => $this->organisation_id,
+            'receipt_dt' => $receipt_dt,
+            'module_contribution_type_id' => $this->module_contribution_type_id,
+            'week' => $week,
+            'month' => $month,
+            'year' => $year,
+            'currency_id' => $this->currency_id,
+            'amount' => $this->amount,
+        ]);
     }
 }

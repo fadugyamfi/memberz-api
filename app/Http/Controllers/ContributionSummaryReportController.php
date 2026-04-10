@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contribution;
+use App\Models\ContributionReceipt;
 use App\Models\ContributionReceiptSetting;
 use App\Models\ContributionSummary;
 use App\Models\Currency;
+use App\Services\ContributionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -14,6 +16,12 @@ use Illuminate\Http\Request;
  */
 class ContributionSummaryReportController extends Controller
 {
+
+    public function __construct(
+        private ContributionService $contributionService
+    ) {
+        
+    }
 
     /**
      * Get Contribution Summaries
@@ -172,4 +180,16 @@ class ContributionSummaryReportController extends Controller
             });
     }
 
+    public function rebuild() {
+        try {
+            $this->contributionService->rebuildContributionSummaries();
+        } catch (\Exception | \Throwable $e) {
+             return response()->json([
+                'message' => 'Failed to rebuild contribution summaries', 
+                'error' => $e->getMessage()
+            ], 500);  
+        }
+
+        return response()->json(['message' => 'Contribution summaries rebuilt successfully']);
+    }
 }

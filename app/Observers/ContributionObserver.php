@@ -7,11 +7,18 @@ use App\Models\ContributionReceipt;
 use App\Models\Contribution;
 use App\Models\ContributionReceiptSetting;
 use App\Models\ContributionSummary;
+use App\Services\ContributionService;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 
 class ContributionObserver
 {
+
+    public function __construct(
+        public ContributionService $contributionService
+    ) {
+        
+    }
 
     /**
      * Handle the member contributions "creating" event.
@@ -40,10 +47,10 @@ class ContributionObserver
             $contribution->shouldSendSmsNotification = $this->shouldSendSmsNotification();
         } 
 
-        $this->updateContributionSummary($contribution);
+        $this->contributionService->generateContributionSummary($contribution);
 
         // attempt sending an sms notification. Will cancel out if conditions are not met
-        if( $contribution->shouldSendSmsNotification ) {
+        if( $contribution->shouldSendSmsNotification && $contribution->isMemberSpecific() ) {
             SendSMSReceipt::dispatchSync($contribution, Auth::user());
         }
     }
@@ -54,39 +61,13 @@ class ContributionObserver
             'receipt_no' => request()->receipt_no
         ]);
         $contribution->contributionReceipt->save();
-        $this->updateContributionSummary($contribution);
+
+        $this->contributionService->generateContributionSummary($contribution);
     }
 
     public function deleted(Contribution $contribution) {
-        $this->updateContributionSummary($contribution);
+        $this->contributionService->generateContributionSummary($contribution);
     }
-
-    private function updateContributionSummary(Contribution $contribution) {
-        $receipt_dt = $this->getReceiptDate($contribution->module_contribution_receipt_id);
-        $existingSummaryRecord = $this->getContributionSummaryRecord($receipt_dt, $contribution);
-        $sumAmount = $this->getSumOfContributionAmount($receipt_dt, $contribution);
-
-        if ($existingSummaryRecord) {
-            $existingSummaryRecord->amount = $sumAmount;
-            $existingSummaryRecord->save();
-        } else {
-            (new ContributionSummary())->createSummary($receipt_dt, $sumAmount, $contribution);
-        }
-    }
-
-    private function getSumOfContributionAmount(string $receipt_dt, Contribution $contribution): float {
-        return Contribution::getSummaryData($receipt_dt, $contribution)->sum('amount');
-    }
-
-    private function getContributionSummaryRecord(string $receipt_dt, Contribution $contribution): ?ContributionSummary {
-        return ContributionSummary::getExistingSummaryRecord($receipt_dt, $contribution)->first();
-    }
-
-    private function getReceiptDate(int $contribution_receipt_id): ?string {
-        $contributionReceipt = ContributionReceipt::find($contribution_receipt_id);
-        return $contributionReceipt?->receipt_dt;
-    }
-
 
     private function createReceipt(Contribution $contribution){
         $receiptSettings = ContributionReceiptSetting::first();

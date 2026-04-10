@@ -50,6 +50,11 @@ class SendGMPCSMSReceipts extends Command
             ->whereDate('created', '>', $RECEIPT_BACKLOG_START)
             ->chunkById(100, function ($contributions) use($user) {
                 foreach ($contributions as $contribution) {
+                    if( !$contribution->isMemberSpecific() ) {
+                        Log::debug("Skipping Contribution ID {$contribution->id}: Not Member Specific");
+                        continue;
+                    }
+                    
                     $contribution->shouldSendSmsNotification = true;
                     SendSMSReceipt::dispatch($contribution, $user); 
                 }
