@@ -11,6 +11,7 @@ use App\Models\TransactionType;
 use DateInterval;
 use DateTime;
 use Exception;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use NunoMazer\Samehouse\Facades\Landlord;
 
@@ -80,7 +81,7 @@ class SubscriptionManagementService {
 
         activity()
             ->inLog("subscriptions")
-            ->causedBy(auth()->user())
+            ->causedBy(Auth::user())
             ->performedOn($newSubscription)
             ->event('renewal')
             ->tap(function($activity) {
@@ -125,7 +126,7 @@ class SubscriptionManagementService {
 
         activity()
             ->inLog("subscriptions")
-            ->causedBy(auth()->user())
+            ->causedBy(Auth::user())
             ->performedOn($newSubscription)
             ->event('upgrade')
             ->tap(function($activity) {
@@ -236,7 +237,7 @@ class SubscriptionManagementService {
         int $organisationId, 
         int $subscriptionTypeId, 
         int $length, 
-        int $organisationInvoiceId = null
+        int $organisationInvoiceId
     ): OrganisationSubscription {
 
         /** @var OrganisationSubscription $currentSubscription */

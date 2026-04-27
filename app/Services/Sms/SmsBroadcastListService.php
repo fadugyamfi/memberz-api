@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class SmsBroadcastListService {
 
+    protected $filterTypes;
+
     public function __construct(
         private SmsBroadcastListFilterService $smsBroadcastListFilterService
     ) {

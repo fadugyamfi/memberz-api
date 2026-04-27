@@ -21,7 +21,7 @@ class MonthlyConsolidatedReportController
             ->with(['contributionType', 'currency'])
             ->selectRaw('year, month, currency_id, module_contribution_type_id, sum(amount) as amount')
             ->groupBy('module_contribution_type_id')
-            ->groupBy('year')
+            // ->groupBy('year')
             ->groupBy('month')
             ->groupBy('currency_id')
             ->orderBy('month')

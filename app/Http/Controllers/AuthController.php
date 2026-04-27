@@ -7,6 +7,7 @@ use App\Http\Requests\TwoFaCheckRequest;
 use App\Models\MemberAccount;
 use App\Services\AuthLogService;
 use App\Services\TwoFactorAuthService;
+use Illuminate\Support\Facades\Auth;
 use Log;
 
 /**
@@ -22,7 +23,7 @@ class AuthController extends Controller
 
     public function __construct(private AuthLogService $authLogger, private TwoFactorAuthService $twofaService)
     {
-        $this->account = auth()->user() ?? null;
+        $this->account = Auth::user() ?? null;
     }
 
     /**
@@ -37,12 +38,12 @@ class AuthController extends Controller
     {
         $credentials  = $this->getLoginCredentials($request);
 
-        if (!$token = auth()->attempt($credentials)) {
+        if (!$token = Auth::attempt($credentials)) {
             Log::debug("Standard login attempt failed. Trying old login format");
             return $this->oldLoginAttempt($request);
         }
 
-        $this->account = auth()->user();
+        $this->account = Auth::user();
 
         $this->authLogger->logLoginSuccess($this->account);
 
@@ -89,7 +90,7 @@ class AuthController extends Controller
 
         $credentials['password'] = md5($credentials['password'] . $account->pass_salt);
 
-        if (!$token = auth()->attempt($credentials)) {
+        if (!$token = Auth::attempt($credentials)) {
             Log::debug("OLD Login: Account found, password could not be validated");
             $this->authLogger->logLoginFailure($account);
             return response()->json(['error' => 'Unauthorized', 'message' => 'Old login credentials invalid'], 401);
@@ -97,7 +98,7 @@ class AuthController extends Controller
 
         $this->authLogger->logLoginSuccess($account);
 
-        $this->account = auth()->user();
+        $this->account = Auth::user();
 
         if ($this->account->isTwoFARequired()) {
             $this->twofaService->handleTwoFactorAuthByEmail($this->account);
@@ -116,7 +117,7 @@ class AuthController extends Controller
      */
     public function me()
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         if (!$user) {
             return response()->json(["status" => "error", 'message' => __("Unauthenticated")], 404);
@@ -148,11 +149,11 @@ class AuthController extends Controller
 
         $credentials = $this->getLoginCredentials($request);
 
-        if (!$token = auth()->attempt($credentials)) {
+        if (!$token = Auth::attempt($credentials)) {
             $account = MemberAccount::byUsername($credentials['username'])->first();
 
             $credentials['password'] = md5($credentials['password'] . $account->pass_salt);
-            $token = auth()->attempt($credentials);
+            $token = Auth::attempt($credentials);
 
             if( !$token ) {
                 return response()->json(['message' => 'Invalid login with both old and new credentials'], 401);
@@ -171,9 +172,11 @@ class AuthController extends Controller
      */
     public function logout()
     {
-        $this->authLogger->logLogout(auth()->user());
+        /** @var \App\Models\MemberAccount $account */
+        $account = Auth::user();
+        $this->authLogger->logLogout($account);
 
-        auth()->logout();
+        Auth::logout();
 
         return response()->json(['message' => __('Successfully logged out')]);
     }
@@ -185,7 +188,7 @@ class AuthController extends Controller
      */
     public function refresh()
     {
-        return $this->respondWithToken(auth()->refresh());
+        return $this->respondWithToken(Auth::refresh());
     }
 
     /**
@@ -200,7 +203,7 @@ class AuthController extends Controller
         return response()->json([
             'access_token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth()->factory()->getTTL() * 60,
+            'expires_in' => Auth::factory()->getTTL() * 60,
             'old_login' => $oldLoginAttempt
         ]);
     }
