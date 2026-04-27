@@ -19,18 +19,19 @@ class MonthlyConsolidatedReportController
         $byContributionTypes = ContributionSummary::getByCurrencyId($request->currency_id)
             ->getByYear($request->year)
             ->with(['contributionType', 'currency'])
-            ->selectRaw('month, currency_id, module_contribution_type_id, sum(amount) as amount')
+            ->selectRaw('year, month, currency_id, module_contribution_type_id, sum(amount) as amount')
             ->groupBy('module_contribution_type_id')
+            ->groupBy('year')
             ->groupBy('month')
             ->groupBy('currency_id')
             ->orderBy('month')
             ->orderBy('module_contribution_type_id')
             ->get()
-            ->map(function ($d) use($request) {
+            ->map(function ($d) {
                 return [
-                    'year' => $request->year,
+                    'year' => $d->year,
                     'month' => $d->month,
-                    'month_name' => date('F', strtotime("{$request->year}-{$d->month}-01")),
+                    'month_name' => date('F', strtotime("{$d->year}-{$d->month}-01")),
                     'amount' => round($d->amount, 2),
                     'contribution_type_id' => $d->module_contribution_type_id,
                     'contribution_type_name' => $d->contributionType?->name,
