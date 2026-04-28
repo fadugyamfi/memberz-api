@@ -30,6 +30,7 @@ class WeeklyReEngagementDigest extends Mailable implements ShouldQueue
                 'member_name' => $memberName,
                 'payload' => $this->payload,
                 'as_of' => $this->asOf,
+                'url' => config('app.web_url') . "/portal/home",
             ]);
     }
 }

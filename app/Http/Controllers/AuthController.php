@@ -45,6 +45,9 @@ class AuthController extends Controller
 
         $this->account = Auth::user();
 
+        $maskedUsername = $this->maskUsername($credentials['username']);
+        Log::debug("Standard Login attempt successful for {$maskedUsername}");
+
         $this->authLogger->logLoginSuccess($this->account);
 
         if ($this->account->isTwoFARequired()) {
@@ -57,6 +60,7 @@ class AuthController extends Controller
 
             return response()->json(['status' => '2fa', 'message' => '2FA Code Required']);
         }
+
 
         return $this->respondWithToken($token);
     }
@@ -97,6 +101,8 @@ class AuthController extends Controller
         }
 
         $this->authLogger->logLoginSuccess($account);
+        $maskedUsername = $this->maskUsername($credentials['username']);
+        Log::debug("OLD Login: Attempt successful for {$maskedUsername}");
 
         $this->account = Auth::user();
 
@@ -105,7 +111,20 @@ class AuthController extends Controller
             return response()->json(['status' => '2fa', 'message' => '2FA Code Required']);
         }
 
+        
         return $this->respondWithToken($token, true);
+    }
+        
+    /**
+     * Keeps on the first 4 characters of the username / email and replaces the rest with *
+     * until the @ and then shows the rest of the domain.
+     */
+    private function maskUsername(string $username) {
+        $firstFourCharacters = substr($username, 0, 4);
+        $indexOfAt = strpos($username, '@');
+        $domainPortion = substr($username, $indexOfAt, strlen($username));
+
+        return $firstFourCharacters . str_repeat('*', $indexOfAt - 4) . $domainPortion;
     }
 
     /**

@@ -23,6 +23,12 @@ Events created or held: {{ number_format($payload['totals']['events_count']) }}
 @endforeach
 @endif
 
+Get back into your account and continue making greatness
+
+@component('mail::button', ['url' => $url])
+Get Back In
+@endcomponent
+
 Thanks,<br>
 {{ config('mail.from.name') }}
 @endcomponent
