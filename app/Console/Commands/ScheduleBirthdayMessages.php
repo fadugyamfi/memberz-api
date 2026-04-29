@@ -129,7 +129,7 @@ class ScheduleBirthdayMessages extends Command
                 'message' => $message,
                 'sender_id' => $smsAccount->sender_id,
                 'bday_msg' => true,
-                'sent_at' => now()->format('Y-m-d') . " ${messageTime}:00",
+                'sent_at' => now()->format('Y-m-d') . " {$messageTime}:00",
             ]);
 
             Log::info("Birthday Message: Scheduled: {$profileLog}");

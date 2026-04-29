@@ -10,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 class SendWeeklyReEngagementEmails extends Command
@@ -66,10 +67,11 @@ class SendWeeklyReEngagementEmails extends Command
 
                 try {
                     $payload = $this->statsService->buildPayloadForAccount($account, $asOf);
+                    $maskedUsername = Str::mask($account->username, '*', 4, strpos($account->username, '@') - 4);
 
                     if (($payload['totals']['organisations'] ?? 0) === 0) {
                         $stats['skipped_no_organisations']++;
-                        $this->writeToLineAndLog("Skipping {$account->username}: No active organisations in the last 14 days");
+                        $this->writeToLineAndLog("Skipping {$maskedUsername}: No active organisations in the last 14 days");
                         continue;
                     }
 
@@ -81,12 +83,12 @@ class SendWeeklyReEngagementEmails extends Command
 
                     if (!$isDryRun && !Cache::add($cacheKey, true, $asOf->copy()->addDays(8))) {
                         $stats['skipped_duplicate']++;
-                        $this->writeToLineAndLog("Skipping {$account->username}: Recently received engagement email in the last 7 days");
+                        $this->writeToLineAndLog("Skipping {$maskedUsername}: Recently received engagement email in the last 7 days");
                         continue;
                     }
 
                     if ($isDryRun) {
-                        $this->writeToLineAndLog("[dry-run] Would send re-engagement email to {$account->username}");
+                        $this->writeToLineAndLog("[dry-run] Would send re-engagement email to {$maskedUsername}");
                         $stats['sent']++;
                         continue;
                     }

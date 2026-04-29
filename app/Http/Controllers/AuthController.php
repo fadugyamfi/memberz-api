@@ -7,7 +7,9 @@ use App\Http\Requests\TwoFaCheckRequest;
 use App\Models\MemberAccount;
 use App\Services\AuthLogService;
 use App\Services\TwoFactorAuthService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Log;
 
 /**
@@ -65,7 +67,7 @@ class AuthController extends Controller
         return $this->respondWithToken($token);
     }
 
-    private function getLoginCredentials($request) : array
+    private function getLoginCredentials(Request $request) : array
     {
         $username = $request->username;
 
@@ -81,7 +83,7 @@ class AuthController extends Controller
         return ['username' => $username, 'password' => $request->password, 'active' => 1];
     }
 
-    public function oldLoginAttempt($request)
+    public function oldLoginAttempt(Request $request)
     {
         $credentials  = $this->getLoginCredentials($request);
 
@@ -120,11 +122,7 @@ class AuthController extends Controller
      * until the @ and then shows the rest of the domain.
      */
     private function maskUsername(string $username) {
-        $firstFourCharacters = substr($username, 0, 4);
-        $indexOfAt = strpos($username, '@');
-        $domainPortion = substr($username, $indexOfAt, strlen($username));
-
-        return $firstFourCharacters . str_repeat('*', $indexOfAt - 4) . $domainPortion;
+        return Str::mask($username, '*', 4, strpos($username, '@') - 4);
     }
 
     /**
