@@ -39,11 +39,17 @@ class OrganisationMemberCategoryController extends Controller
     {
         $response = $this->apiUpdate($request, $id);
 
+        $category = OrganisationMemberCategory::find($id);
+
         if( $request->has('settings') && is_array($request->settings)) {
             // save organisation member category settings
             foreach($request->settings as $setting) {
-                $model = OrganisationMemberCategorySetting::find($setting['id']);
-                $model->update($setting);
+                if( isset($setting['id']) ) {
+                    $model = OrganisationMemberCategorySetting::find($setting['id']);
+                    $model->update($setting);
+                } else {
+                    $category->settings()->create($setting);
+                }
             }
         }
 
