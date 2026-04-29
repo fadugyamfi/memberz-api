@@ -19,6 +19,7 @@ class BirthdayController extends Controller
         $limit = $request->limit ?? 30;
 
         $query = OrganisationMember::join('members', 'members.id', '=', 'organisation_members.member_id')
+            ->inBirthdayFeatureCategories()
             ->selectRaw('organisation_members.*')
             ->selectRaw('YEAR(dob) as `dob_year`')
             ->selectRaw('MONTH(dob) as `dob_month`')
@@ -78,6 +79,7 @@ class BirthdayController extends Controller
             ->joinSub($dob, 'dob_data', function($join) {
                 $join->on('organisation_members.member_id', '=', 'dob_data.member_id');
             })
+            ->inBirthdayFeatureCategories()
             ->where('dob_data.months', Carbon::now()->month)
             ->selectRaw('SUM(IF(dob_data.months = ?, 1, 0)) as this_month', [Carbon::now()->month])
             ->selectRaw('SUM(IF(dob_data.days = ?, 1, 0)) as today', [Carbon::now()->day])

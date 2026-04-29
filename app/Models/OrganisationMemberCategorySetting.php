@@ -11,6 +11,12 @@ class OrganisationMemberCategorySetting extends ApiModel
 
     use BelongsToTenants, SoftDeletesWithActiveFlag, HasCakephpTimestamps;
 
+
+    const ACTIVITY_FEED = 8;
+    const BIRTHDAY_FEATURES = 9;
+
+    const ENABLED_FLAG_VALUES = ['1', 'true', 'yes', 'on'];
+
     /**
      * The database table used by the model.
      *
@@ -46,4 +52,20 @@ class OrganisationMemberCategorySetting extends ApiModel
      */
     protected $dates = ['created', 'modified'];
 
+
+    public function organisation() {
+        return $this->belongsTo(Organisation::class);
+    }
+
+    public function category() {
+        return $this->belongsTo(OrganisationMemberCategory::class);
+    }
+
+    public function settingType() {
+        return $this->belongsTo(MemberCategorySetting::class, 'member_category_setting_id');
+    }
+
+    public static function enabledFlagValues(): array {
+        return self::ENABLED_FLAG_VALUES;
+    }
 }

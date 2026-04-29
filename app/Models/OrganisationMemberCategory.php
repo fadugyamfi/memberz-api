@@ -65,6 +65,10 @@ class OrganisationMemberCategory extends ApiModel
         return $this->hasMany(OrganisationMember::class);
     }
 
+    public function settings() {
+        return $this->hasMany(OrganisationMemberCategorySetting::class);
+    }
+
     public function generateSlug() {
         $this->slug = Str::slug($this->name);
     }

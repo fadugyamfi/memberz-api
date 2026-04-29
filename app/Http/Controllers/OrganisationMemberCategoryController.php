@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\OrganisationMemberCategory;
 use Illuminate\Http\Request;
 use LaravelApiBase\Http\Controllers\ApiControllerBehavior;
+use App\Http\Resources\OrganisationMemberCategoryResource;
+use App\Models\OrganisationMemberCategorySetting;
 
 /**
  * @group Organisation Member Categories
+ * @var Model OrganisationMemberCategory
  */
 class OrganisationMemberCategoryController extends Controller
 {
@@ -18,6 +21,7 @@ class OrganisationMemberCategoryController extends Controller
 
     public function __construct(OrganisationMemberCategory $organisationMemberCategory) {
         $this->setApiModel($organisationMemberCategory);
+        $this->setApiResource(OrganisationMemberCategoryResource::class);
     }
 
     /**
@@ -33,6 +37,16 @@ class OrganisationMemberCategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        return $this->apiUpdate($request, $id);
+        $response = $this->apiUpdate($request, $id);
+
+        if( $request->has('settings') && is_array($request->settings)) {
+            // save organisation member category settings
+            foreach($request->settings as $setting) {
+                $model = OrganisationMemberCategorySetting::find($setting['id']);
+                $model->update($setting);
+            }
+        }
+
+        return $response;
     }
 }

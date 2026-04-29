@@ -106,15 +106,33 @@ class OrganisationMember extends ApiModel
         return $query->where('organisation_members.organisation_id', $organisaiton_id)->active()->approved()->get()->pluck('member_id')->all();
     }
 
-    public function scopeBirthdayCelebrants(Builder $builder, $organisation_id) : Builder {
-        // $mcs = MemberCategorySetting::where('name', 'birthdays')->first();
+    public function scopeInBirthdayFeatureCategories(Builder $builder, ?int $organisation_id = null): Builder {
+        $enabledValues = OrganisationMemberCategorySetting::enabledFlagValues();
 
+        return $builder->whereIn('organisation_members.organisation_member_category_id', function($query) use($organisation_id, $enabledValues) {
+            $query->from('organisation_member_categories as omc')
+                ->select('omc.id')
+                ->leftJoin('organisation_member_category_settings as omcs', function($join) {
+                    $join->on('omcs.organisation_member_category_id', '=', 'omc.id')
+                        ->on('omcs.organisation_id', '=', 'omc.organisation_id')
+                        ->where('omcs.member_category_setting_id', OrganisationMemberCategorySetting::BIRTHDAY_FEATURES)
+                        ->where('omcs.active', 1);
+                })
+                ->where('omc.active', 1)
+                ->when($organisation_id, function($cquery) use($organisation_id) {
+                    $cquery->where('omc.organisation_id', $organisation_id);
+                })
+                ->where(function($cquery) use($enabledValues) {
+                    $cquery->whereNull('omcs.id')
+                        ->orWhereIn(DB::raw('LOWER(TRIM(omcs.value))'), $enabledValues);
+                });
+        });
+    }
+
+    public function scopeBirthdayCelebrants(Builder $builder, $organisation_id) : Builder {
         return $builder->active()->approved()
            ->join('members', 'members.id', '=', 'organisation_members.member_id')
-        //    ->leftJoin('organisation_member_category_settings omc', function($join) use($mcs) {
-        //         $join->on('omc.organisation_member_category_id', 'organisation_members.organisation_member_category_id')
-        //             ->where('omc.member_category_setting_id', $mcs->id);
-        //    })
+           ->inBirthdayFeatureCategories($organisation_id)
            ->where('organisation_members.organisation_id', $organisation_id)
            ->whereMonth('dob', '=', Carbon::now()->format('m'))
            ->whereDay('dob', '=', Carbon::now()->format('d'))

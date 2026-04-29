@@ -28,6 +28,7 @@ use App\Http\Controllers\Expenditure\ExpenseRequestItemController;
 use App\Http\Controllers\Expenditure\ExpenseTypeController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\MemberAccountController;
+use App\Http\Controllers\MemberCategorySettingController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberImageController;
 use App\Http\Controllers\MemberRelationController;
@@ -272,6 +273,8 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
     Route::apiResource('event_sessions', EventSessionController::class);
     Route::apiResource('event_reminders', EventReminderController::class);
     Route::apiResource('event_reminder_broadcasts', EventReminderBroadcastController::class);
+
+    Route::apiResource('member_category_settings', MemberCategorySettingController::class);
 
     Route::get('sms/summary', SummaryController::class);
     Route::apiResource('sms_accounts', SmsAccountController::class);
