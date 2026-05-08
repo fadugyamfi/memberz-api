@@ -138,7 +138,11 @@ Route::controller(OrganisationController::class)->group(function() {
  *
  * X-Tenant-Id Header is required
  */
-Route::prefix('organisations/{org_slug}')->middleware('multi-tenant-no-auth')->group(function () {
+Route::group([
+    'prefix' => 'organisations/by-slug/{orgSlug}',
+    'middleware' => 'multi-tenant-no-auth',
+    'where' => ['orgSlug' => '[A-Za-z0-9][A-Za-z0-9-]*'],
+], function () {
     Route::get('/', [OrganisationController::class, 'getBySlug'])->withoutMiddleware('multi-tenant-no-auth');
     Route::get('/organisation_registration_forms/{slug}', [OrganisationRegistrationFormController::class, 'getBySlug']);
     Route::post('/members', [MemberController::class, 'store']);
@@ -167,7 +171,7 @@ Route::middleware(['auth:api'])->group(function () {
     Route::get('members/{id}/past-events', [MemberController::class, 'pastEvents']);
 
     Route::get('organisation_accounts/{organisation_id}/{member_account_id}', [OrganisationAccountController::class, 'userAccount']);
-    Route::post('organisations/{id}/logo', [OrganisationLogoController::class, 'update']);
+    Route::post('organisations/{id}/logo', [OrganisationLogoController::class, 'update'])->whereNumber('id');
 
     Route::post('events/{event}/register', EventRegistrationController::class);
 
@@ -180,7 +184,7 @@ Route::middleware(['auth:api'])->group(function () {
     Route::apiResource('member_relation_types', MemberRelationTypeController::class);
     Route::apiResource('member_relations', MemberRelationController::class);
     Route::apiResource('permissions', PermissionController::class);
-    Route::apiResource('organisations', OrganisationController::class);
+    Route::apiResource('organisations', OrganisationController::class)->whereNumber('organisation');
     Route::apiResource('organisation_types', OrganisationTypeController::class);
     Route::apiResource('payment_platforms', PaymentPlatformController::class);
 

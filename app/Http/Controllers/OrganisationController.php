@@ -40,7 +40,7 @@ class OrganisationController extends Controller
     /**
      * Update Organisation
      */
-    public function update(OrganisationRequest $request, $id)
+    public function update(OrganisationRequest $request, int $id)
     {
         return $this->apiUpdate($request, $id);
     }
@@ -50,7 +50,7 @@ class OrganisationController extends Controller
      *
      * @group Membership Registration
      */
-    public function getBySlug($slug) {
+    public function getBySlug(string $slug) {
         $organisation = Organisation::where('slug', $slug)->first();
 
         if( !$organisation ) {
