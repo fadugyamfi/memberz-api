@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Events\EventAttendee;
-use App\Scopes\InActiveOrganisationScope;
 use App\Traits\LogModelActivity;
 use App\Traits\SoftDeletesWithActiveFlag;
 use App\Traits\HasCakephpTimestamps;
@@ -14,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Log;
 use NunoMazer\Samehouse\BelongsToTenants;
 use Spatie\Activitylog\LogOptions;
 
@@ -82,23 +80,23 @@ class OrganisationMember extends ApiModel
         return $this->hasOne(Contribution::class)->latest();
     }
 
-    public function scopeInOrganisation($query, $organisaiton_id) {
-        return $query->where('organisation_members.organisation_id', $organisaiton_id);
+    public function scopeInOrganisation(Builder $query, int $organisation_id) {
+        return $query->where('organisation_members.organisation_id', $organisation_id);
     }
 
-    public function scopeActive($query) {
+    public function scopeActive(Builder $query) {
         return $query->where('organisation_members.active', 1);
     }
 
-    public function scopeApproved($query) {
+    public function scopeApproved(Builder $query) {
         return $query->where('organisation_members.approved', 1);
     }
 
-    public function scopeUnapproved($query) {
+    public function scopeUnapproved(Builder $query) {
         return $query->active()->where('organisation_members.approved', 0);
     }
 
-    public function scopeOrganisationIds($query, int $member_id) {
+    public function scopeOrganisationIds(Builder $query, int $member_id) {
         return $query->where('member_id', $member_id)->active()->approved()->get()->pluck('organisation_id')->all();
     }
 
@@ -129,7 +127,7 @@ class OrganisationMember extends ApiModel
         });
     }
 
-    public function scopeBirthdayCelebrants(Builder $builder, $organisation_id) : Builder {
+    public function scopeBirthdayCelebrants(Builder $builder, int $organisation_id) : Builder {
         return $builder->active()->approved()
            ->join('members', 'members.id', '=', 'organisation_members.member_id')
            ->inBirthdayFeatureCategories($organisation_id)
@@ -143,7 +141,8 @@ class OrganisationMember extends ApiModel
         return $query->whereNotIn('member_id', $memberIds);
     }
 
-    public function scopeRegisteredWith($query, $registration_form_id = null) {
+    public function scopeRegisteredWith(Builder $query, $registration_form_id = null): Builder 
+    {
         return $query->when($registration_form_id, function($iquery) use($registration_form_id) {
             $iquery->where('organisation_registration_form_id', $registration_form_id);
         });
@@ -178,7 +177,7 @@ class OrganisationMember extends ApiModel
      * 2. Adds support for searching via generic search "term" which will find members using
      * fuzzy search logic
      */
-    public function buildSearchParams(Request $request, $builder)
+    public function buildSearchParams(Request $request, $builder): Builder
     {
         $this->fillable = array_merge($this->fillable, [
             'first_name', 'last_name', 'email', 'mobile_number', 'occupation', 'business_name', 'dob', 'marital_status', 'residential_address'
@@ -221,7 +220,7 @@ class OrganisationMember extends ApiModel
         return $builder;
     }
 
-    public function advancedSearch(Request $request, $builder) {
+    public function advancedSearch(Request $request, Builder $builder) {
         if( $request->age_gte ) {
             $builder->where('dob', '<=', now()->subYears($request->age_gte));
         }

@@ -5,9 +5,7 @@ namespace App\Models;
 use App\Observers\OrganisationBranchObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use LaravelApiBase\Models\ApiModelBehavior;
 use NunoMazer\Samehouse\BelongsToTenants;
 use Spatie\Tags\HasTags;
 
@@ -25,6 +23,8 @@ class OrganisationBranch extends ApiModel
         'branch_organisation_id',
         'primary_member_id',
         'secondary_member_id',
+        'name',
+        'location',
     ];
 
     public function organisation(): BelongsTo {
@@ -41,5 +41,9 @@ class OrganisationBranch extends ApiModel
 
     public function secondaryContact(): BelongsTo {
         return $this->belongsTo(Member::class, 'secondary_member_id');
+    }
+
+    public function contacts() {
+        return $this->hasMany(OrganisationBranchContact::class, 'organisation_branch_id');
     }
 }

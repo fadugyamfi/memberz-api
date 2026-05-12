@@ -40,16 +40,16 @@ class Organisation extends ApiModel
         });
     }
 
-    public function scopeActive($query) {
+    public function scopeActive(Builder $query) {
         return $query->where('active', 1);
     }
 
-    public function scopeNotTrashed($query) {
+    public function scopeNotTrashed(Builder $query) {
         return $query->where('trashed', 0);
     }
 
     public function organisationType() {
-        return $this->belongsTo(OrganisationType::class);
+        return $this->belongsTo(OrganisationType::class, 'organisation_type_id');
     }
 
     public function organisationMembers() {

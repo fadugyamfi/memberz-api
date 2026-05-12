@@ -33,9 +33,17 @@ class OrganisationBranchRequest extends ApiRequest
                     ->where('organisation_id', $this->organisation_id)
                     ->ignore($this->id)
             ],
+            'name' => 'required|string|max:255',
+            'location' => 'nullable|string|max:255',
             'primary_member_id' => 'nullable|numeric|exists:members,id',
             'secondary_member_id' => 'nullable|numeric|exists:members,id',
-            'tags' => ['array', 'nullable']
+            'tags' => ['array', 'nullable'],
+            'contacts' => ['array', 'nullable'],
+            'contacts.*.member_id' => 'nullable|numeric|exists:members,id',
+            'contacts.*.name' => 'required|string|max:255',
+            'contacts.*.phone' => 'nullable|string|max:255',
+            'contacts.*.email' => 'nullable|email|max:255',
+            'contacts.*.role' => 'nullable|string|max:255',
         ];
     }
 
@@ -57,14 +65,18 @@ class OrganisationBranchRequest extends ApiRequest
                 'description' => 'The branch organisation of this relationship',
                 'example' => 2
             ],
-            'primary_member_id' => [
-                'description' => 'The primary contact person in this organisation',
-                'example' => 1234
-            ],
-            'secondary_member_id' => [
-                'description' => 'The secondary contact person in this organisation',
-                'example' => 1444
-            ],
+            'contacts' => [
+                'description' => 'The contacts associated with this organisation branch',
+                'example' => [
+                    [
+                        'member_id' => 1234,
+                        'name' => 'John Doe',
+                        'phone' => '123-456-7890',
+                        'email' => 'john.doe@example.com',
+                        'role' => 'Primary Contact'
+                    ]
+                ]
+            ]
         ];
     }
 }

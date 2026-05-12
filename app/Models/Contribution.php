@@ -90,8 +90,8 @@ class Contribution extends ApiModel
         return $this->belongsTo(Currency::class);
     }
 
-    public function scopeActive($query) {
-        return $query->where('active', 1);
+    public function scopeActive(Builder $query) {
+        return $query->where($this->getTable() . '.active', 1);
     }
 
     public static function getLatestYears() {

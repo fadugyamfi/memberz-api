@@ -125,8 +125,10 @@ class OrganisationController extends Controller
                 'organisationType', 
                 'memberAccount.member:id,first_name,last_name,mobile_number,email,dob'
             ])
-            ->select('id', 'name', 'phone', 'email', 'member_account_id', 'logo', 'uuid')
+            ->select('id', 'name', 'phone', 'email', 'member_account_id', 'logo', 'uuid', 'organisation_type_id')
             ->where('name', 'LIKE', "%{$term}%")
+            ->active()
+            ->where('trashed', 0)
             ->limit($limit)
             ->orderBy('name')
             ->get()
@@ -139,10 +141,12 @@ class OrganisationController extends Controller
                     'member_account' => $organisation->memberAccount,
                     'logo' => $organisation->logo,
                     'uuid' => $organisation->uuid,
+                    'organisation_type' => $organisation->organisationType,
                     'membership' => OrganisationMember::where('organisation_id', $organisation->id)
                         ->where('member_id', $organisation->memberAccount?->member_id)
                         ->with(['member:id,first_name,last_name,mobile_number,email,dob'])
-                        ->first()
+                        ->first(),
+                    'membership_count' => $organisation->organisationMembers()->count(),
                 ];
             });
 
