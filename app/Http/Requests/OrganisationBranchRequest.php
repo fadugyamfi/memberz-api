@@ -27,7 +27,7 @@ class OrganisationBranchRequest extends ApiRequest
         return [
             'organisation_id' => 'required|numeric|exists:organisations,id',
             'branch_organisation_id' => [
-                'required', 'numeric',
+                'nullable', 'numeric',
                 Rule::exists('organisations', 'id'),
                 Rule::unique('organisation_branches', 'branch_organisation_id')
                     ->where('organisation_id', $this->organisation_id)
