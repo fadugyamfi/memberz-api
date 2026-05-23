@@ -55,20 +55,27 @@ class ProcessBroadcast implements ShouldQueue
         $insufficientCreditForMessages = $smsAccount->available_credit < $totalMessages;
 
         if( !$smsAccount->hasCredit() || $insufficientCreditForMessages ) {
+
+            if( $this->broadcast->recentlyFailedAttemptForInsufficientCredits() ) {
+                Log::error("Broadcast {$this->broadcast->id} has recently failed for insufficient credits in the last " . SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE . " hours. Not rescheduling at this time.");
+                return;
+            }
+
             $this->broadcast->notifyInsufficientCredits();
-            $this->broadcast->rescheduleForAnHour();
-            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +1 hours");
+            $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON);
+            $this->broadcast->scheduleNextAttempt();
+            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +" . SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE . " hours");
             return;
         }
 
         if( $this->broadcast->organisationMemberCategory ) {
             $this->sendMessagesToMembershipCategory();
         } else {
-            $this->sentMessagesToBroadcastList();
+            $this->sendMessagesToBroadcastList();
         }
     }
 
-    private function sentMessagesToBroadcastList() {
+    private function sendMessagesToBroadcastList() {
         $job = $this;
 
         if( !$this->broadcast->smsBroadcastList ) {
@@ -118,7 +125,7 @@ class ProcessBroadcast implements ShouldQueue
     /**
      * Dispatch Sms Messages to the supplied contacts and mark the broacast as incremented
      */
-    private function messageContacts($contacts) {
+    private function messageContacts(array $contacts) {
         Log::info("Sending messages to " . count($contacts) . " contacts with sender_id {$this->broadcast->sender_id}");
         $membership = null;
 
@@ -165,14 +172,16 @@ class ProcessBroadcast implements ShouldQueue
         $this->broadcast->sent_pages = 0;
         $this->broadcast->sent_count = 0;
         $this->broadcast->sent = 1;
+        $this->broadcast->storeSendAttemptMetadata('not_sent', 'No contacts to message');
         $this->broadcast->save();
-
+        
         $this->broadcast->notifyProcessed();
-        Log::info("Broadcast {$this->broadcast->id} not sent. No contacts to messge");
+        Log::info("Broadcast {$this->broadcast->id} not sent. No contacts to message");
     }
 
     private function markBroadcastProcessedAsSent() {
         $this->broadcast->sent = 1;
+        $this->broadcast->storeSendAttemptMetadata('success', 'Messages scheduled for sending');
         $this->broadcast->save();
 
         $this->broadcast->notifyProcessed();

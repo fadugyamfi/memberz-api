@@ -8,6 +8,9 @@ use App\Traits\LogModelActivity;
 use App\Traits\SoftDeletesWithActiveFlag;
 use App\Traits\HasCakephpTimestamps;
 use App\Traits\PersonalizesSmsMessage;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Activitylog\LogOptions;
 
 class SmsBroadcast extends ApiModel
@@ -27,7 +30,7 @@ class SmsBroadcast extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['module_sms_account_id', 'module_sms_broadcast_list_id', 'organisation_member_category_id', 'message', 'send_at', 'sent_offset', 'sent_count', 'sent_pages', 'sent', 'scheduled_by', 'created', 'modified', 'active'];
+    protected $fillable = ['module_sms_account_id', 'module_sms_broadcast_list_id', 'organisation_member_category_id', 'message', 'metadata', 'send_at', 'sent_offset', 'sent_count', 'sent_pages', 'sent', 'scheduled_by', 'created', 'modified', 'active'];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -44,7 +47,8 @@ class SmsBroadcast extends ApiModel
     protected $casts = [
         'sent' => 'boolean', 
         'active' => 'boolean',
-        'send_at' => 'datetime'
+        'send_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     /**
@@ -53,6 +57,15 @@ class SmsBroadcast extends ApiModel
      * @var array
      */
     protected $dates = ['send_at', 'created', 'modified'];
+
+    const INSUFFICIENT_CREDITS_FAILURE_REASON = 'Insufficient Credits';
+    const RESCHEDULE_HOURS_ON_FAILURE = 3;
+
+     /**
+     * The "booted" method of the model.
+     *
+     * @return void
+     */
 
     /**
      * The "booted" method of the model.
@@ -81,15 +94,15 @@ class SmsBroadcast extends ApiModel
         return $this->belongsTo(OrganisationAccount::class, 'scheduled_by');
     }
 
-    public function scopeSent($query) {
+    public function scopeSent(Builder $query) {
         return $query->where('sent', 1);
     }
 
-    public function scopeUnsent($query) {
+    public function scopeUnsent(Builder $query) {
         return $query->where('sent', 0);
     }
 
-    public function scopeReadyToSend($query) {
+    public function scopeReadyToSend(Builder $query) {
         return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s'));
     }
 
@@ -97,8 +110,8 @@ class SmsBroadcast extends ApiModel
         return $this->belongsTo(OrganisationAccount::class, 'scheduled_by');
     }
 
-    public function rescheduleForAnHour() {
-        $this->send_at = now()->addHour();
+    public function scheduleNextAttempt() {
+        $this->send_at = now()->addHours(self::RESCHEDULE_HOURS_ON_FAILURE);
         $this->save();
     }
 
@@ -121,6 +134,45 @@ class SmsBroadcast extends ApiModel
     public function getListNameAttribute() {
         return $this->smsBroadcastList?->name ?? $this->organisationMemberCategory?->name;
     }
+
+    public function storeSendAttemptMetadata(string $status, string $reason = "") {
+        $metadata = [];
+
+        if( $this->metadata && is_string($this->metadata) ) {
+            $metadata = json_decode($this->metadata, true);
+        } else if( is_array($this->metadata) ) {
+            $metadata = $this->metadata;
+        }
+        
+        $metadata['send_attempt'] = [
+            'status' => $status,
+            'reason' => $reason,
+            'attempted_by' => $this->scheduler?->memberAccount?->member?->name ?? "System",
+            'attempted_at' => now()->format('Y-m-d H:i:s'),
+        ];
+
+        $this->metadata = json_encode($metadata);
+        $this->save();
+    }
+
+    public function recentlyFailedAttemptForInsufficientCredits() {
+        if( !$this->metadata ) {
+            return false;
+        }
+
+        $metadata = is_string($this->metadata) ? json_decode($this->metadata, true) : $this->metadata;
+
+        if( !isset($metadata['send_attempt']) ) {
+            return false;
+        }
+
+        $attempt = $metadata['send_attempt'];
+
+        return $attempt['status'] == 'failed' 
+            && str_contains($attempt['reason'], self::INSUFFICIENT_CREDITS_FAILURE_REASON) 
+            && isset($attempt['attempted_at']) 
+            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 3 hours
+     }
 
      /**
      * Format user activities description for Sms Broadcast
