@@ -8,6 +8,7 @@ use App\Traits\SoftDeletesWithActiveFlag;
 use App\Traits\HasCakephpTimestamps;
 use App\Traits\PersonalizesSmsMessage;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -119,15 +120,15 @@ class SmsAccountMessage extends ApiModel
         return $builder;
     }
 
-    public function scopeSent($query) {
+    public function scopeSent(Builder $query) {
         return $query->where('sent', 1);
     }
 
-    public function scopeUnsent($query) {
+    public function scopeUnsent(Builder $query) {
         return $query->where('sent', 0);
     }
 
-    public function scopeLatestYears($query) {
+    public function scopeLatestYears(Builder $query) {
         return $query->select(DB::raw('YEAR(created) as year'))->distinct()->orderBy('year', 'desc');
     }
 

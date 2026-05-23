@@ -64,7 +64,7 @@ class ProcessBroadcast implements ShouldQueue
             $this->broadcast->notifyInsufficientCredits();
             $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON);
             $this->broadcast->scheduleNextAttempt();
-            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +2 hours");
+            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Attempting to send {$totalMessages} messages to {$totalContacts} contacts. Broadcast Rescheduled For +2 hours");
             return;
         }
 

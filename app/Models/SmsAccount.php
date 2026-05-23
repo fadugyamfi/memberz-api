@@ -53,11 +53,11 @@ class SmsAccount extends ApiModel
         return $this->belongsTo(Organisation::class);
     }
 
-    public static function getAccount($organisation_id) {
+    public static function getAccount(int $organisation_id) {
         return self::where('organisation_id', $organisation_id)->first();
     }
 
-    public function scopeActiveAccount(Builder $builder, $organisation_id) : Builder {
+    public function scopeActiveAccount(Builder $builder, int $organisation_id) : Builder {
         return $builder->where('organisation_id', $organisation_id)->where('active', 1);
     }
 
@@ -65,11 +65,15 @@ class SmsAccount extends ApiModel
         return intval($this->account_balance) + intval($this->bonus_balance);
     }
 
-    public function hasCredit() {
-        return (intval($this->account_balance) + intval($this->bonus_balance)) > 0;
+    public function getCreditsAvailable() {
+        return intval($this->account_balance) + intval($this->bonus_balance);
     }
 
-    public function deductCredit($credit = 1) {
+    public function hasCredit() {
+        return $this->getCreditsAvailable() > 0;
+    }
+
+    public function deductCredit(int $credit = 1) {
 
         $credit_remaining = 0;
         $bonus = intval($this->bonus_balance);
@@ -93,7 +97,7 @@ class SmsAccount extends ApiModel
         $this->save();
     }
 
-    public function addCredit($credit = 0, $is_bonus = 0) {
+    public function addCredit(int $credit = 0, int $is_bonus = 0) {
 
         if( !$is_bonus ) {
             $this->account_balance += $credit;
@@ -104,7 +108,7 @@ class SmsAccount extends ApiModel
         $this->save();
     }
 
-    public function setBonus($bonus_amount) {
+    public function setBonus(int $bonus_amount) {
         $this->bonus_balance = $bonus_amount;
         $this->save();
     }
