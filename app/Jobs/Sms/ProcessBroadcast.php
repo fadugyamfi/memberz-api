@@ -54,6 +54,8 @@ class ProcessBroadcast implements ShouldQueue
         $totalMessages = $this->broadcast->message_pages * $totalContacts;
         $insufficientCreditForMessages = $smsAccount->available_credit < $totalMessages;
 
+        Log::info("Broadcast {$this->broadcast->id} has {$totalContacts} contacts to message. Total messages to send (including message length): {$totalMessages}. Sms Account has {$smsAccount->available_credit} credits available.");
+
         if( !$smsAccount->hasCredit() || $insufficientCreditForMessages ) {
 
             if( $this->broadcast->recentlyFailedAttemptForInsufficientCredits() ) {
@@ -64,7 +66,7 @@ class ProcessBroadcast implements ShouldQueue
             $this->broadcast->notifyInsufficientCredits();
             $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON);
             $this->broadcast->scheduleNextAttempt();
-            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Attempting to send {$totalMessages} messages to {$totalContacts} contacts. Broadcast Rescheduled For +2 hours");
+            Log::error("Insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +2 hours");
             return;
         }
 
