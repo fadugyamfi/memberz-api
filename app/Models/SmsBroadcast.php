@@ -59,7 +59,7 @@ class SmsBroadcast extends ApiModel
     protected $dates = ['send_at', 'created', 'modified'];
 
     const INSUFFICIENT_CREDITS_FAILURE_REASON = 'Insufficient Credits';
-    const RESCHEDULE_HOURS_ON_FAILURE = 3;
+    const RESCHEDULE_HOURS_ON_FAILURE = 6;
 
      /**
      * The "booted" method of the model.
@@ -111,7 +111,7 @@ class SmsBroadcast extends ApiModel
     }
 
     public function scheduleNextAttempt() {
-        $this->send_at = now()->addHours(self::RESCHEDULE_HOURS_ON_FAILURE);
+        $this->send_at = now()->addHours(2)->format('Y-m-d H:i:s');
         $this->save();
     }
 
@@ -143,10 +143,13 @@ class SmsBroadcast extends ApiModel
         } else if( is_array($this->metadata) ) {
             $metadata = $this->metadata;
         }
+
+        $attemptCount = isset($metadata['send_attempt']['attempts']) ? $metadata['send_attempt']['attempts'] + 1 : 1;
         
         $metadata['send_attempt'] = [
             'status' => $status,
             'reason' => $reason,
+            'attempts' => $attemptCount,
             'attempted_by' => $this->scheduler?->memberAccount?->member?->name ?? "System",
             'attempted_at' => now()->format('Y-m-d H:i:s'),
         ];
@@ -171,7 +174,7 @@ class SmsBroadcast extends ApiModel
         return $attempt['status'] == 'failed' 
             && str_contains($attempt['reason'], self::INSUFFICIENT_CREDITS_FAILURE_REASON) 
             && isset($attempt['attempted_at']) 
-            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 3 hours
+            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 6 hours
      }
 
      /**
