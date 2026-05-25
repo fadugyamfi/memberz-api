@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Expenditure\StoreExpenseRequestRequest;
 use App\Http\Requests\Expenditure\UpdateExpenseRequestRequest;
 use App\Models\Expenditure\ExpenseRequest;
+use Illuminate\Support\Facades\Log;
 use LaravelApiBase\Http\Controllers\ApiControllerBehavior;
 
 /**
@@ -31,7 +32,26 @@ class ExpenseRequestController extends Controller
      */
     public function store(StoreExpenseRequestRequest $request)
     {
-        return $this->apiStore($request);
+        $response = $this->apiStore($request);
+
+        // if request has items, create them
+        if ($request->has('items')) {
+            $expenseData = $response->toArray(request());
+            $expenseRequest = $this->Model::find($expenseData['id']);
+
+            foreach ($request->items as $item) {
+                $expenseRequest->items()->create([
+                    'organisation_id' => $request->organisation_id,
+                    'description' => $item['description'],
+                    'currency_id' => $item['currency_id'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'total' => $item['total']
+                ]);
+            }
+        }
+
+        return $response;
     }
 
     /**
@@ -43,7 +63,27 @@ class ExpenseRequestController extends Controller
      */
     public function update(UpdateExpenseRequestRequest $request, ExpenseRequest $expenseRequest)
     {
-        return $this->apiUpdate($request, $expenseRequest->id);
+        $response = $this->apiUpdate($request, $expenseRequest->id);
+
+        // if request has items, update them
+        if ($request->has('items')) {
+            $expenseData = $response->toArray(request());
+            $expenseRequest = $this->Model::find($expenseData['id']);
+            $expenseRequest->items()->delete();
+            
+            foreach ($request->items as $item) {
+                $expenseRequest->items()->create([
+                    'organisation_id' => $request->organisation_id,
+                    'description' => $item['description'],
+                    'currency_id' => $item['currency_id'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'total' => $item['total']
+                ]);
+            }
+        }
+
+        return $response;
     }
 
 }

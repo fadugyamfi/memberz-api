@@ -3,6 +3,7 @@
 namespace App\Models\Expenditure;
 
 use App\Models\{ApiModel, Currency, Organisation, OrganisationMember};
+use App\Scopes\LatestRecordsScope;
 use App\Traits\LogModelActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,15 +24,21 @@ class ExpenseRequest extends ApiModel
         'request_dt',
         'currency_id',
         'amount',
+        'requested_by',
+        'approved_by',
         'requested_by_id',
         'approved_by_id',
-        'approved_at'
+        'approved_at',
+        'rejected_at',
+        'notes'
     ];
 
     protected $casts = [
         'request_dt' => 'date',
-        'approved_at' => 'date'
+        'approved_at' => 'date',
+        'rejected_at' => 'date'
     ];
+
 
     public function organisation() {
         return $this->belongsTo(Organisation::class);
@@ -47,5 +54,13 @@ class ExpenseRequest extends ApiModel
 
     public function approver() {
         return $this->belongsTo(OrganisationMember::class, 'approved_by_id');
+    }
+
+    public function items() {
+        return $this->hasMany(ExpenseRequestItem::class);
+    }
+
+    public function expense() {
+        return $this->hasOne(Expense::class);
     }
 }
