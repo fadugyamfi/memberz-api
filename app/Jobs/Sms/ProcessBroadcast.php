@@ -57,16 +57,16 @@ class ProcessBroadcast implements ShouldQueue
         Log::info("Broadcast {$this->broadcast->id} has {$totalContacts} contacts to message. Total messages to send (including message length): {$totalMessages}. Sms Account has {$smsAccount->available_credit} credits available.");
 
         if( !$smsAccount->hasCredit() || $insufficientCreditForMessages ) {
-            $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON);
+            $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON . ". {$totalMessages} Required, {$smsAccount->available_credit} Available");
             $this->broadcast->scheduleNextAttempt();
 
             if( $this->broadcast->recentlyFailedAttemptForInsufficientCredits() ) {
-                Log::error("Broadcast {$this->broadcast->id} has recently failed for insufficient credits in the last " . SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE . " hours. Rescheduled without notifying.");
+                Log::error("Broadcast {$this->broadcast->id} has recently failed for insufficient credits in the last " . (SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE * 4) . " hours. Rescheduled without notifying.");
                 return;
             }
 
             $this->broadcast->notifyInsufficientCredits();
-            Log::error("Notified scheduler of insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +2 hours");
+            Log::error("Notified scheduler of insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +" . (SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE * 4) . " hours");
             return;
         }
 

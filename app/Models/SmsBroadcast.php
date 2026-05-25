@@ -111,7 +111,7 @@ class SmsBroadcast extends ApiModel
     }
 
     public function scheduleNextAttempt() {
-        $this->send_at = now()->addHours(2)->format('Y-m-d H:i:s');
+        $this->send_at = now()->addHours(self::RESCHEDULE_HOURS_ON_FAILURE)->format('Y-m-d H:i:s');
         $this->save();
     }
 
@@ -174,7 +174,7 @@ class SmsBroadcast extends ApiModel
         return $attempt['status'] == 'failed' 
             && str_contains($attempt['reason'], self::INSUFFICIENT_CREDITS_FAILURE_REASON) 
             && isset($attempt['attempted_at']) 
-            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 6 hours
+            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE * 4); // 24 hours
      }
 
      /**

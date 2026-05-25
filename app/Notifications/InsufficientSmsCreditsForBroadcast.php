@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Channels\MemberzDbNotification;
 use App\Models\Organisation;
 use App\Models\SmsBroadcast;
+use App\Services\Sms\SmsBroadcastListService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -34,7 +35,16 @@ class InsufficientSmsCreditsForBroadcast extends BaseNotification implements Sho
             ->withParameters([
                 '{org_name}' => $this->organisation->name,
                 '{broadcast_list_name}' =>  $this->smsBroadcast->smsBroadcastList?->name ?? $this->smsBroadcast->organisationMemberCategory?->name,
+                '{credits_required}' => $this->smsBroadcast->message_pages * $this->getTotalContacts(),
             ]);
+    }
+
+    private function getTotalContacts() {
+        $smsBroadcastListService = app()->make(SmsBroadcastListService::class);
+
+        return $this->smsBroadcast->smsBroadcastList
+            ? $smsBroadcastListService->getContactsQuery($this->smsBroadcast->smsBroadcastList)->count()
+            : $this->smsBroadcast->organisationMemberCategory?->organisationMembers()->count();
     }
 
     public function toArray($notifiable)
