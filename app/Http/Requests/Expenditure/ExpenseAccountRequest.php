@@ -30,7 +30,8 @@ class ExpenseAccountRequest extends FormRequest
             'description' => 'nullable|string',
             'account_type' => 'required|string|in:Cash,Current,Savings,Investment',
             'bank_id' => 'required|numeric|exists:banks,id',
-            'amount' => 'nullable|numeric'
+            'amount' => 'nullable|numeric',
+            'balance' => 'nullable|numeric'
         ];
     }
 }

@@ -46,6 +46,7 @@ class EventServiceProvider extends ServiceProvider
         \App\Models\OrganisationRegistrationForm::observe( \App\Observers\OrganisationRegistrationFormObserver::class );
         \App\Models\OrganisationPaymentPlatform::observe( \App\Observers\OrganisationPaymentPlatformObserver::class );
         \App\Models\OrganisationMemberGroup::observe( \App\Observers\OrganisationMemberGroupObserver::class );
+        \App\Models\Expenditure\Expense::observe( \App\Observers\ExpenseObserver::class );
 
         \App\Models\Events\Event::observe( \App\Observers\Events\EventObserver::class );
     }

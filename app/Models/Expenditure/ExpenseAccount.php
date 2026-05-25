@@ -11,22 +11,20 @@ class ExpenseAccount extends ApiModel
 {
     use BelongsToTenants;
     use LogModelActivity;
-    use HasCakephpTimestamps;
-    use SoftDeletesWithDeletedFlag;
 
     /**
      * The database table used by the model.
      *
      * @var string
      */
-    protected $table = 'module_contribution_accounts';
+    protected $table = 'expense_accounts';
 
     /**
      * Attributes that should be mass-assignable.
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'name', 'description', 'account_type', 'bank_id', 'amount', 'currency_id', 'created', 'modified', 'deleted'];
+    protected $fillable = ['organisation_id', 'name', 'description', 'account_type', 'bank_id', 'balance', 'currency_id'];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -40,14 +38,17 @@ class ExpenseAccount extends ApiModel
      *
      * @var array
      */
-    protected $casts = ['deleted' => 'boolean'];
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'balance' => 'decimal:2',
+    ];
 
     /**
      * The attributes that should be mutated to dates.
      *
      * @var array
      */
-    protected $dates = ['created', 'modified'];
+    protected $dates = [];
 
     public function organisation()
     {

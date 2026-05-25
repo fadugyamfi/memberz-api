@@ -5,24 +5,24 @@ namespace App\Models\Expenditure;
 use Spatie\Activitylog\LogOptions;
 use App\Models\{ApiModel, Organisation};
 use NunoMazer\Samehouse\BelongsToTenants;
-use App\Traits\SoftDeletesWithDeletedFlag;
+use Illuminate\Database\Eloquent\SoftDeletes;
 class ExpenseType extends ApiModel
 {
     use BelongsToTenants;
-    use SoftDeletesWithDeletedFlag;
+    use SoftDeletes;
     /**
      * The database table used by the model.
      *
      * @var string
      */
-    protected $table = 'module_contribution_expense_types';
+    protected $table = 'expense_types';
 
     /**
      * Attributes that should be mass-assignable.
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'name', 'description', 'member_required', 'active'];
+    protected $fillable = ['organisation_id', 'name', 'description', 'member_required'];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -36,7 +36,7 @@ class ExpenseType extends ApiModel
      *
      * @var array
      */
-    protected $casts = ['active' => 'boolean'];
+    protected $casts = [];
 
     /**
      * The attributes that should be mutated to dates.

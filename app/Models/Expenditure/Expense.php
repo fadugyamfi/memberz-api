@@ -4,29 +4,29 @@ namespace App\Models\Expenditure;
 
 use Spatie\Activitylog\LogOptions;
 use NunoMazer\Samehouse\BelongsToTenants;
-use App\Traits\{HasCakephpTimestamps, LogModelActivity, SoftDeletesWithActiveFlag};
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\LogModelActivity;
 use App\Models\{ApiModel, Currency, Organisation, OrganisationFileImport, OrganisationMember};
 
 class Expense extends ApiModel
 {
     use BelongsToTenants;
     use LogModelActivity;
-    use HasCakephpTimestamps;
-    use SoftDeletesWithActiveFlag;
+    use SoftDeletes;
 
     /**
      * The database table used by the model.
      *
      * @var string
      */
-    protected $table = 'module_contribution_expenses';
+    protected $table = 'expenses';
 
     /**
      * Attributes that should be mass-assignable.
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'expense_type_id', 'payment_voucher_id', 'organisation_member_id', 'description', 'account_id', 'cheque_number', 'amount', 'currency_id', 'organisation_file_import_id', 'created', 'modified', 'active'];
+    protected $fillable = ['organisation_id', 'expense_type_id', 'expense_request_id', 'organisation_member_id', 'description', 'account_id', 'cheque_number', 'transaction_type', 'transaction_dt', 'amount', 'currency_id', 'organisation_file_import_id'];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -40,14 +40,17 @@ class Expense extends ApiModel
      *
      * @var array
      */
-    protected $casts = ['active' => 'boolean'];
+    protected $casts = [
+        'transaction_type' => 'string',
+        'transaction_dt' => 'datetime',
+    ];
 
     /**
      * The attributes that should be mutated to dates.
      *
      * @var array
      */
-    protected $dates = ['created', 'modified'];
+    protected $dates = [];
 
 
     public function organisation()
@@ -60,11 +63,6 @@ class Expense extends ApiModel
         return $this->belongsTo(ExpenseType::class);
     }
 
-    public function paymentVoucher()
-    {
-        return $this->belongsTo(PaymentVoucher::class);
-    }
-
     public function organisationMember()
     {
         return $this->belongsTo(OrganisationMember::class);
@@ -72,7 +70,7 @@ class Expense extends ApiModel
 
     public function account()
     {
-        return $this->belongsTo(ExpenseAccount::class);
+        return $this->belongsTo(ExpenseAccount::class, 'account_id');
     }
 
     public function currency()
@@ -88,7 +86,7 @@ class Expense extends ApiModel
     public function getActivitylogOptions(): LogOptions
     {
         $amount = $this->currency?->currency_code . ' '. $this->amount;
-        $expenseType = $this->expenseType->name;
+        $expenseType = $this->expenseType?->name;
 
         return LogOptions::defaults()
             ->useLogName('expenditure')

@@ -20,7 +20,6 @@ use App\Http\Controllers\Events\EventRegistrationController;
 use App\Http\Controllers\Events\EventReminderBroadcastController;
 use App\Http\Controllers\Events\EventReminderController;
 use App\Http\Controllers\Events\EventSessionController;
-use App\Http\Controllers\Expenditure\ExpenseAccountBalanceController;
 use App\Http\Controllers\Expenditure\ExpenseAccountController;
 use App\Http\Controllers\Expenditure\ExpenseController;
 use App\Http\Controllers\Expenditure\ExpenseRequestController;
@@ -320,7 +319,6 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
     Route::apiResource('/expenses', ExpenseController::class);
     Route::apiResource('/expense_types', ExpenseTypeController::class);
     Route::apiResource('/expense_accounts', ExpenseAccountController::class);
-    Route::apiResource('/expense_account_balances', ExpenseAccountBalanceController::class);
     Route::apiResource('/expense_requests', ExpenseRequestController::class);
     Route::apiResource('/expense_request_items', ExpenseRequestItemController::class);
 
