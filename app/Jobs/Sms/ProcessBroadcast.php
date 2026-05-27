@@ -50,6 +50,12 @@ class ProcessBroadcast implements ShouldQueue
             return;
         }   
 
+        if( $this->broadcast->hasFailedMaxSendAttempts() ) {
+            Log::error("Broadcast {$this->broadcast->id} has already failed the maximum number of send attempts. No further attempts will be made.");
+            $this->broadcast->storeSendAttemptMetadata('failed', 'Maximum send attempts reached.');
+            return;
+        }
+
         $totalContacts = $this->getTotalContacts();
         $totalMessages = $this->broadcast->message_pages * $totalContacts;
         $insufficientCreditForMessages = $smsAccount->available_credit < $totalMessages;
@@ -59,14 +65,8 @@ class ProcessBroadcast implements ShouldQueue
         if( !$smsAccount->hasCredit() || $insufficientCreditForMessages ) {
             $this->broadcast->storeSendAttemptMetadata('failed', SmsBroadcast::INSUFFICIENT_CREDITS_FAILURE_REASON . ". {$totalMessages} Required, {$smsAccount->available_credit} Available");
             $this->broadcast->scheduleNextAttempt();
-
-            if( $this->broadcast->recentlyFailedAttemptForInsufficientCredits() ) {
-                Log::error("Broadcast {$this->broadcast->id} has recently failed for insufficient credits in the last " . (SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE * 4) . " hours. Rescheduled without notifying.");
-                return;
-            }
-
             $this->broadcast->notifyInsufficientCredits();
-            Log::error("Notified scheduler of insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +" . (SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE * 4) . " hours");
+            Log::error("Notified scheduler of insufficient Sms Account Credits for {$organisation->name}. Broadcast Rescheduled For +" . SmsBroadcast::RESCHEDULE_HOURS_ON_FAILURE . " hours");
             return;
         }
 

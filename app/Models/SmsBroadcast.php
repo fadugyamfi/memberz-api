@@ -59,7 +59,8 @@ class SmsBroadcast extends ApiModel
     protected $dates = ['send_at', 'created', 'modified'];
 
     const INSUFFICIENT_CREDITS_FAILURE_REASON = 'Insufficient Credits';
-    const RESCHEDULE_HOURS_ON_FAILURE = 6;
+    const RESCHEDULE_HOURS_ON_FAILURE = 24;
+    const MAX_SEND_ATTEMPTS = 5;
 
      /**
      * The "booted" method of the model.
@@ -158,6 +159,16 @@ class SmsBroadcast extends ApiModel
         $this->save();
     }
 
+    public function hasFailedMaxSendAttempts() {
+        if( !$this->metadata ) {
+            return false;
+        }
+
+        $metadata = is_string($this->metadata) ? json_decode($this->metadata, true) : $this->metadata;
+
+        return isset($metadata['send_attempt']['attempts']) && $metadata['send_attempt']['attempts'] >= self::MAX_SEND_ATTEMPTS;
+    }
+
     public function recentlyFailedAttemptForInsufficientCredits() {
         if( !$this->metadata ) {
             return false;
@@ -174,7 +185,7 @@ class SmsBroadcast extends ApiModel
         return $attempt['status'] == 'failed' 
             && str_contains($attempt['reason'], self::INSUFFICIENT_CREDITS_FAILURE_REASON) 
             && isset($attempt['attempted_at']) 
-            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE * 4); // 24 hours
+            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 24 hours
      }
 
      /**
