@@ -52,7 +52,7 @@ class ProcessBroadcast implements ShouldQueue
 
         if( $this->broadcast->hasFailedMaxSendAttempts() ) {
             Log::error("Broadcast {$this->broadcast->id} has already failed the maximum number of send attempts. No further attempts will be made.");
-            $this->broadcast->storeSendAttemptMetadata('failed', 'Maximum send attempts reached.');
+            $this->broadcast->storeSendAttemptMetadata('blocked', 'Maximum send attempts reached.');
             return;
         }
 

@@ -104,7 +104,8 @@ class SmsBroadcast extends ApiModel
     }
 
     public function scopeReadyToSend(Builder $query) {
-        return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s'));
+        return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s'))
+            ->where('metadata->send_attempt->status', '!=', 'blocked');
     }
 
     public function scheduler() {
