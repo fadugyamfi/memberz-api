@@ -106,9 +106,12 @@ class SmsBroadcast extends ApiModel
     public function scopeReadyToSend(Builder $query) {
         return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s'))
             ->where(function($q) {
-                $q->whereNull('metadata')
-                  ->orWhereNull('metadata->send_attempt')
-                  ->orWhere('metadata->send_attempt->status', '!=', 'blocked');
+                $q->where(function($iq) {
+                    $iq->whereNull('metadata')
+                      ->orWhereNull('metadata->send_attempt');
+                })
+                ->orWhereNull('metadata->send_attempt->status')
+                ->orWhere('metadata->send_attempt->status', '!=', 'blocked');
             });   
     }
 
