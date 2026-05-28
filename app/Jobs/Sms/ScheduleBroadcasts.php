@@ -19,6 +19,12 @@ class ScheduleBroadcasts {
             ->get();
 
         $broadcasts->each(function(SmsBroadcast $broadcast) {
+            if( $broadcast->hasFailedMaxSendAttempts() || $broadcast->isBlockedDueToMaxSendAttempts() ) {
+                // silently skip broadcasts that have already failed the maximum number of send attempts to avoid unnecessary log noise. 
+                // The ProcessBroadcast job will log the blocked attempts.
+                return;
+            }
+
             Log::info("Scheduled SMS Broadcast {$broadcast->id} to {$broadcast->list_name}");
             ProcessBroadcast::dispatch($broadcast);
         });

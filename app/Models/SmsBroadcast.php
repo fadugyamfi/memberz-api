@@ -104,15 +104,7 @@ class SmsBroadcast extends ApiModel
     }
 
     public function scopeReadyToSend(Builder $query) {
-        return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s'))
-            ->where(function($q) {
-                $q->where(function($iq) {
-                    $iq->whereNull('metadata')
-                      ->orWhereNull('metadata->send_attempt');
-                })
-                ->orWhereNull('metadata->send_attempt->status')
-                ->orWhere('metadata->send_attempt->status', '!=', 'blocked');
-            });   
+        return $query->where('send_at', '<=', now()->format('Y-m-d H:i:s')); 
     }
 
     public function scheduler() {
@@ -175,6 +167,16 @@ class SmsBroadcast extends ApiModel
         $metadata = is_string($this->metadata) ? json_decode($this->metadata, true) : $this->metadata;
 
         return isset($metadata['send_attempt']['attempts']) && $metadata['send_attempt']['attempts'] >= self::MAX_SEND_ATTEMPTS;
+    }
+
+    public function isBlockedDueToMaxSendAttempts() {
+        if( !$this->metadata ) {
+            return false;
+        }
+
+        $metadata = is_string($this->metadata) ? json_decode($this->metadata, true) : $this->metadata;
+
+        return isset($metadata['send_attempt']['status']) && $metadata['send_attempt']['status'] == 'blocked';
     }
 
     public function recentlyFailedAttemptForInsufficientCredits() {
