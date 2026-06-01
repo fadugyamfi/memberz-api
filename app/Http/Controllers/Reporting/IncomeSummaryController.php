@@ -34,7 +34,6 @@ class IncomeSummaryController
                     'payment_type_name' => $d->contributionPaymentType?->name,
                     'currency_code' => optional($d->currency)->currency_code,
                     'amount' => $d->amount,
-                    'currency_code' => $d->currency?->currency_code,
                 ];
             });
     }

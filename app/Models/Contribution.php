@@ -108,15 +108,15 @@ class Contribution extends ApiModel
         ])->whereIn('module_contribution_receipt_id', $receipt_ids);
     }
 
-    public function scopeByYear(Builder $query, $year) : Builder {
+    public function scopeByYear(Builder $query, int $year) : Builder {
         return $query->where('year', $year);
     }
 
-    public function scopeByCurrencyId(Builder $query, $currency_id) : Builder {
+    public function scopeByCurrencyId(Builder $query, int $currency_id) : Builder {
         return $query->where( $this->getTable() . '.currency_id', $currency_id);
     }
 
-    public function scopeByContributionType(Builder $query, $contribution_type_id) : Builder {
+    public function scopeByContributionType(Builder $query, int $contribution_type_id) : Builder {
         return $query->where( $this->getTable() . '.module_contribution_type_id', $contribution_type_id);
     }
 

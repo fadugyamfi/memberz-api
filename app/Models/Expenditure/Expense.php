@@ -7,6 +7,7 @@ use NunoMazer\Samehouse\BelongsToTenants;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\LogModelActivity;
 use App\Models\{ApiModel, Currency, Organisation, OrganisationFileImport, OrganisationMember};
+use Illuminate\Database\Eloquent\Builder;
 
 class Expense extends ApiModel
 {
@@ -109,5 +110,9 @@ class Expense extends ApiModel
                     return __("Deleted ':type' expense with the amount ':amount'", $params);
                 }
             });
+    }
+
+    public function scopeByCurrencyId(Builder $query, int $currency_id) : Builder {
+        return $query->where( $this->getTable() . '.currency_id', $currency_id);
     }
 }
