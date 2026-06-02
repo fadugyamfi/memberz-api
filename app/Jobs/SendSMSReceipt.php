@@ -61,6 +61,7 @@ class SendSMSReceipt implements ShouldQueue
 
         $formatter = NumberFormatter::create("gh_GH", NumberFormatter::CURRENCY);
         $amount = $formatter->formatCurrency($this->contribution->amount, $this->contribution->currency?->currency_code);
+        $amount = str_replace('GHS ', 'GHS', $amount);
 
         $message = "Dear {$membership->member->first_name}\n"
             . "Your Payment Receipt\n"
