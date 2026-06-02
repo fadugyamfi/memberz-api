@@ -26,7 +26,11 @@ class SmsAccount extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'sender_id', 'account_balance', 'bonus_balance', 'sender_id_approved', 'created', 'modified', 'active'];
+    protected $fillable = [
+        'organisation_id', 'sender_id', 'sender_name', 
+        'account_balance', 'bonus_balance', 'sender_id_approved', 
+        'created', 'modified', 'active'
+    ];
 
     /**
      * The attributes excluded from the model's JSON form.

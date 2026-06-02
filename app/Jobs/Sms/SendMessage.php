@@ -77,7 +77,8 @@ class SendMessage implements ShouldQueue
             $senderId = $this->smsMessage->sender_id ?? $this->smsMessage->smsAccount?->sender_id;
 
             if( !SmsAccount::isApprovedSenderId($senderId) ) {
-                $message = "From {$senderId}\n\n{$message}";
+                $senderName = $this->smsMessage->smsAccount?->sender_name ?? $senderId;
+                $message = "From {$senderName}\n\n{$message}";
                 $senderId = 'Memberz.Org';
             }
 
