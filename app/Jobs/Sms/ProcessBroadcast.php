@@ -7,8 +7,8 @@ use App\Models\SmsAccountMessage;
 use App\Models\SmsBroadcast;
 use App\Services\Sms\SmsBroadcastListService;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -70,11 +70,16 @@ class ProcessBroadcast implements ShouldQueue
             return;
         }
 
-        if( $this->broadcast->organisationMemberCategory ) {
-            $this->sendMessagesToMembershipCategory();
-        } else {
-            $this->sendMessagesToBroadcastList();
-        }
+        try {
+            if( $this->broadcast->organisationMemberCategory ) {
+                $this->sendMessagesToMembershipCategory();
+            } else {
+                $this->sendMessagesToBroadcastList();
+            }
+        } catch (\Exception | \Throwable $e) {
+            Log::error("Error processing Broadcast {$this->broadcast->id}: " . $e->getMessage());
+            $this->broadcast->storeSendAttemptMetadata('failed', "Error processing broadcast: " . $e->getMessage());
+        } 
     }
 
     private function sendMessagesToBroadcastList() {
@@ -94,7 +99,7 @@ class ProcessBroadcast implements ShouldQueue
             return;
         }
 
-        $query->chunk(500, function($contacts) use($job) {
+        $query->chunk(500, function(Collection $contacts) use($job) {
             $job->messageContacts($contacts);
         });
 
@@ -117,7 +122,7 @@ class ProcessBroadcast implements ShouldQueue
             return;
         }
 
-        $query->chunk(500, function($contacts) use($job) {
+        $query->chunk(500, function(Collection $contacts) use($job) {
             $job->messageContacts($contacts);
         });
 
@@ -127,7 +132,7 @@ class ProcessBroadcast implements ShouldQueue
     /**
      * Dispatch Sms Messages to the supplied contacts and mark the broacast as incremented
      */
-    private function messageContacts(array $contacts) {
+    private function messageContacts(Collection $contacts) {
         Log::info("Sending messages to " . count($contacts) . " contacts with sender_id {$this->broadcast->sender_id}");
         $membership = null;
 
@@ -174,7 +179,7 @@ class ProcessBroadcast implements ShouldQueue
         $this->broadcast->sent_pages = 0;
         $this->broadcast->sent_count = 0;
         $this->broadcast->sent = 1;
-        $this->broadcast->storeSendAttemptMetadata('not_sent', 'No contacts to message');
+        $this->broadcast->storeSendAttemptMetadata('failed', 'No contacts to message');
         $this->broadcast->save();
         
         $this->broadcast->notifyProcessed();
