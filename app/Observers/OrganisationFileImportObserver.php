@@ -4,9 +4,8 @@ namespace App\Observers;
 
 use App\Imports\OrganisationMembersImport;
 use App\Models\OrganisationFileImport;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use NunoMazer\Samehouse\Facades\Landlord;
 
 class OrganisationFileImportObserver
 {
@@ -23,7 +22,7 @@ class OrganisationFileImportObserver
         $fileName = date('YmdHis') . "_member_import.xlsx";
         $path = request()->file('import_file')->storeAs("imports/{$organisation_id}", $fileName);
 
-        $import->member_account_id = auth()->id();
+        $import->member_account_id = Auth::id();
         $import->file_path = $path;
         $import->file_name = $fileName;
     }
@@ -36,7 +35,9 @@ class OrganisationFileImportObserver
      */
     public function created(OrganisationFileImport $import)
     {
-        Excel::queueImport( new OrganisationMembersImport($import, auth()->user()), request()->file('import_file') );
+        /** @var \App\Models\MemberAccount $user */
+        $user = Auth::user();
+        Excel::queueImport( new OrganisationMembersImport($import, $user), request()->file('import_file') );
     }
 
     /**

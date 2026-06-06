@@ -60,6 +60,7 @@ class SmsBroadcast extends ApiModel
 
     const INSUFFICIENT_CREDITS_FAILURE_REASON = 'Insufficient Credits';
     const RESCHEDULE_HOURS_ON_FAILURE = 24;
+    const TEMPORARY_RESCHEDULE_HOURS_ON_FAILURE = 1;
     const MAX_SEND_ATTEMPTS = 5;
 
      /**
@@ -113,6 +114,11 @@ class SmsBroadcast extends ApiModel
 
     public function scheduleNextAttempt() {
         $this->send_at = now()->addHours(self::RESCHEDULE_HOURS_ON_FAILURE)->format('Y-m-d H:i:s');
+        $this->save();
+    }
+
+    public function temporarilyRescheduleNextAttempt() {
+        $this->send_at = now()->addHours(self::TEMPORARY_RESCHEDULE_HOURS_ON_FAILURE)->format('Y-m-d H:i:s');
         $this->save();
     }
 

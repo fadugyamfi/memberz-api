@@ -14,6 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
+use Spatie\SlackAlerts\Facades\SlackAlert;
 
 class ProcessBroadcast implements ShouldQueue
 {
@@ -53,6 +54,7 @@ class ProcessBroadcast implements ShouldQueue
         if( $this->broadcast->hasFailedMaxSendAttempts() ) {
             Log::error("Broadcast {$this->broadcast->id} has already failed the maximum number of send attempts. No further attempts will be made.");
             $this->broadcast->storeSendAttemptMetadata('blocked', 'Maximum send attempts reached.');
+            SlackAlert::message("Broadcast {$this->broadcast->id} has been blocked from further send attempts after reaching the maximum number of failed attempts.");
             return;
         }
 
@@ -79,6 +81,9 @@ class ProcessBroadcast implements ShouldQueue
         } catch (\Exception | \Throwable $e) {
             Log::error("Error processing Broadcast {$this->broadcast->id}: " . $e->getMessage());
             $this->broadcast->storeSendAttemptMetadata('failed', "Error processing broadcast: " . $e->getMessage());
+            $this->broadcast->temporarilyRescheduleNextAttempt();
+            Log::error("Broadcast {$this->broadcast->id} Rescheduled For +" . SmsBroadcast::TEMPORARY_RESCHEDULE_HOURS_ON_FAILURE . " hours due to processing error");
+            SlackAlert::message("Error processing Broadcast {$this->broadcast->id}: " . $e->getMessage());
         } 
     }
 

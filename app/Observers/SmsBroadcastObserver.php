@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\SmsBroadcast;
+use Illuminate\Support\Facades\Auth;
 
 class SmsBroadcastObserver
 {
@@ -14,8 +15,8 @@ class SmsBroadcastObserver
      */
     public function creating(SmsBroadcast $smsBroadcast)
     {
-        /** @var MemberAccount $user */
-        $user = auth()->user();
+        /** @var \App\Models\MemberAccount $user */
+        $user = Auth::user();
         $smsBroadcast->scheduled_by = $user->tenantAccount->id;
     }
 }

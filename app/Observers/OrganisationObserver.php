@@ -11,8 +11,10 @@ use App\Models\OrganisationMemberCategory;
 use App\Models\OrganisationPaymentPlatform;
 use App\Models\SubscriptionType;
 use App\Services\SubscriptionManagementService;
+use Illuminate\Support\Facades\Auth;
 use NunoMazer\Samehouse\Facades\Landlord;
 use Ramsey\Uuid\Uuid;
+use Spatie\SlackAlerts\Facades\SlackAlert;
 
 class OrganisationObserver
 {
@@ -29,8 +31,8 @@ class OrganisationObserver
         $organisation->uuid = Uuid::uuid4();
         $organisation->active = 1;
 
-        if( !$organisation->member_account_id && auth()->check() ) {
-            $organisation->member_account_id = auth()->id();
+        if( !$organisation->member_account_id && Auth::check() ) {
+            $organisation->member_account_id = Auth::id();
         }
 
         if( $organisation->country_id ) {
@@ -69,5 +71,7 @@ class OrganisationObserver
         // do finance module setup
         ContributionReceiptSetting::setup($organisation);
         OrganisationPaymentPlatform::createSystemGeneratedCashPaymentPlatform($organisation);
+
+        SlackAlert::message("New Organisation Created: {$organisation->name} (ID: {$organisation->id})");
     }
 }
