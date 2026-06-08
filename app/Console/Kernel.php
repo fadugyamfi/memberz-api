@@ -36,7 +36,7 @@ class Kernel extends ConsoleKernel
             ->weeklyOn(2, '09:00')
             ->appendOutputTo(storage_path('logs/weekly-reengagement-emails.log'));
 
-        $schedule->command('activitylog:clean')->quarterly();
+        $schedule->command('activitylog:clean --force')->daily();
     }
 
     /**
