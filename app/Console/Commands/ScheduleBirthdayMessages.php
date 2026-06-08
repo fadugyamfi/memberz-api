@@ -90,11 +90,16 @@ class ScheduleBirthdayMessages extends Command
         $message = OrganisationSetting::getAutomatedBirthdayMessage($organisation->id);
         $messageTime = OrganisationSetting::getAutomatedBirthdayMessageSendTime($organisation->id);
 
+        if( !$message ) {
+            Log::info("Birthday Message: No message template set for {$organisation->name}");
+            return;
+        }
+
         /** @var Collection $membersBirthdayToday */
         $membersBirthdayToday = OrganisationMember::birthdayCelebrants($organisation->id)->get();
 
         if( $membersBirthdayToday->count() == 0 ) {
-            Log::info("No birthday celebrants for {$organisation->name}");
+            Log::info("Birthday Message: No birthday celebrants for {$organisation->name}");
             return;
         }
 
@@ -113,8 +118,6 @@ class ScheduleBirthdayMessages extends Command
                     'bday_msg' => true,
                 ])
                 ->first();
-
-
 
             if ($messagedToday) {
                 Log::info("Birthday Message: Already sent/scheduled: {$profileLog}");

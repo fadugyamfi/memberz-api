@@ -5,6 +5,7 @@ namespace App\Models;
 class OrganisationSettingType extends ApiModel
 {
 
+    const AUTO_BIRTHDAY_MESSAGING_ENABLED = 12;
     const AUTO_BIRTHDAY_MESSAGE = 13;
     const AUTO_BIRTHDAY_TIME = 14;
     const CUSTOM_FIELDS = 16;

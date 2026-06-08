@@ -55,14 +55,20 @@ class OrganisationSetting extends ApiModel
     }
 
     public function scopeAutoBirthdayMessagingEnabled(Builder $builder): Builder {
-        return $builder->where(['organisation_setting_type_id' => 12, 'value' => 1]);
+        return $builder->where([
+            'organisation_setting_type_id' => OrganisationSettingType::AUTO_BIRTHDAY_MESSAGING_ENABLED, 
+            'value' => 1
+        ]);
     }
 
-    public static function getAutomatedBirthdayMessage($organisation_id): string {
-        $birthdayMessage =  self::where([
-            'organisation_setting_type_id' => OrganisationSettingType::AUTO_BIRTHDAY_MESSAGE,
-            'organisation_id' => $organisation_id
-        ])->latest()->first();
+    public static function getAutomatedBirthdayMessage(int $organisation_id): string {
+        $birthdayMessage =  self::query()
+            ->where([
+                'organisation_setting_type_id' => OrganisationSettingType::AUTO_BIRTHDAY_MESSAGE,
+                'organisation_id' => $organisation_id
+            ])
+            ->latest()
+            ->first();
 
         if (!$birthdayMessage?->value){
             $org = Organisation::where('id', $organisation_id)->first();
@@ -72,23 +78,29 @@ class OrganisationSetting extends ApiModel
         return $birthdayMessage->value;
     }
 
-    public static function getAutomatedBirthdayMessageSendTime($organisation_id): string {
-        $setting =  self::where([
-            'organisation_setting_type_id' => OrganisationSettingType::AUTO_BIRTHDAY_TIME,
-            'organisation_id' => $organisation_id
-        ])->latest()->first();
+    public static function getAutomatedBirthdayMessageSendTime(int $organisation_id): string {
+        $setting =  self::query()
+            ->where([
+                'organisation_setting_type_id' => OrganisationSettingType::AUTO_BIRTHDAY_TIME,
+                'organisation_id' => $organisation_id
+            ])
+            ->latest()
+            ->first();
 
         return $setting->value ?? "05:00";
     }
 
-    public static function getCustomFieldsForOrganisation( $organisation_id ) {
-        return self::where([
-            'organisation_setting_type_id' => OrganisationSettingType::CUSTOM_FIELDS,
-            'organisation_id' => $organisation_id
-        ])->latest()->first();
+    public static function getCustomFieldsForOrganisation(int $organisation_id) {
+        return self::query()
+            ->where([
+                'organisation_setting_type_id' => OrganisationSettingType::CUSTOM_FIELDS,
+                'organisation_id' => $organisation_id
+            ])
+            ->latest()
+            ->first();
     }
 
-    public static function getCustomFieldNamesForOrganisation( $organisation_id ) {
+    public static function getCustomFieldNamesForOrganisation(int $organisation_id) {
         $customFields = self::getCustomFieldsForOrganisation($organisation_id)?->value;
         
         // decode the json string to get the field names as an array
