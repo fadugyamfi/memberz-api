@@ -21,6 +21,7 @@ class ExpenseRequestItem extends ApiModel
     protected $fillable = [
         'organisation_id',
         'expense_request_id',
+        'expense_type_id',
         'description',
         'currency_id',
         'quantity',
@@ -40,5 +41,9 @@ class ExpenseRequestItem extends ApiModel
 
     public function currency() {
         return $this->belongsTo(Currency::class);
+    }
+
+    public function expenseType() {
+        return $this->belongsTo(ExpenseType::class);
     }
 }
