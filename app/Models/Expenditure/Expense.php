@@ -27,7 +27,12 @@ class Expense extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'expense_type_id', 'expense_request_id', 'organisation_member_id', 'description', 'account_id', 'cheque_number', 'transaction_type', 'transaction_dt', 'amount', 'currency_id', 'organisation_file_import_id'];
+    protected $fillable = [
+        'organisation_id', 'expense_type_id', 'expense_request_id', 
+        'organisation_member_id', 'description', 'account_id', 
+        'cheque_number', 'transaction_type', 'transaction_dt', 
+        'amount', 'currency_id', 'organisation_file_import_id'
+    ];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -87,27 +92,33 @@ class Expense extends ApiModel
     public function getActivitylogOptions(): LogOptions
     {
         $amount = $this->currency?->currency_code . ' '. $this->amount;
+        $transactionType = $this->transaction_type;
         $expenseType = $this->expenseType?->name;
+
+        if( !$expenseType && $transactionType == 'CREDIT' ) {
+            $expenseType = __('Deposit');
+        }
 
         return LogOptions::defaults()
             ->useLogName('expenditure')
             ->logAll()
-            ->setDescriptionForEvent(function ($eventName) use ($amount, $expenseType) {
+            ->setDescriptionForEvent(function ($eventName) use ($amount, $expenseType, $transactionType) {
                 $params = [
                     'amount' => $amount,
-                    'type' => $expenseType
+                    'type' => $expenseType,
+                    'transaction_type' => $transactionType
                 ];
 
                 if ($eventName == 'created') {
-                    return __("Created ':type' expense with the amount ':amount'", $params);
+                    return __("Recorded ':transaction_type' - ':type' expense with the amount ':amount'", $params);
                 }
 
                 if ($eventName == 'updated') {
-                    return __("Updated ':type' expense with the amount ':amount'", $params);
+                    return __("Updated ':transaction_type' - ':type' expense with the amount ':amount'", $params);
                 }
 
                 if ($eventName == 'deleted') {
-                    return __("Deleted ':type' expense with the amount ':amount'", $params);
+                    return __("Deleted ':transaction_type' - ':type' expense with the amount ':amount'", $params);
                 }
             });
     }

@@ -79,23 +79,26 @@ class ExpenseAccount extends ApiModel
             ->useLogName("expenditure")
             ->setDescriptionForEvent(function ($eventName) use ($account, $currency) {
                 if ($eventName == 'created') {
-                    return __('Added ":currency" account with name ":name"', [
+                    return __('Added ":currency" ":account_type" account with name ":name"', [
                         'name' => $account?->name,
-                        'currency' => $currency?->name
+                        'currency' => $currency?->currency_code,
+                        'account_type' => $account?->account_type
                     ]);
                 }
 
                 if ($eventName == 'updated') {
-                    return __('Updated ":currency" account with name ":name"', [
+                    return __('Updated ":currency" ":account_type" account with name ":name"', [
                         'name' => $account?->name,
-                        'currency' => $currency?->name
+                        'currency' => $currency?->currency_code,
+                        'account_type' => $account?->account_type
                     ]);
                 }
 
                 if ($eventName == 'deleted') {
-                    return __('Deleted ":currency" account with name ":name"', [
-                        'name' => $account->name,
-                        'currency' => $currency?->name
+                    return __('Deleted ":currency" ":account_type" account with name ":name"', [
+                        'name' => $account?->name,
+                        'currency' => $currency?->currency_code,
+                        'account_type' => $account?->account_type
                     ]);
                 }
             });
