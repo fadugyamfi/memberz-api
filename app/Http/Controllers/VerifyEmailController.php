@@ -25,7 +25,7 @@ class VerifyEmailController extends Controller
      *    "message": "Account creation verification successful"
      * }
      */
-    public function __invoke(string $token = null, AuthLogService $logger)
+    public function __invoke(string $token, AuthLogService $logger)
     {
         if ($token === null) {
             return response()->json(['message' => 'Invalid login attempt'], 401);

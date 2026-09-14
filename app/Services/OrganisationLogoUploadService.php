@@ -27,7 +27,8 @@ class OrganisationLogoUploadService
         $filenametostore = "b64_" . time();
         $imagePath = $this->saveImageFromBase64($request->image_base64, 'organisation_logos', $filenametostore);
         $thumbnailPath = $this->saveImageFromBase64($request->image_base64, 'organisation_logos/thumbnail', $filenametostore);
-        $this->createThumbnail( public_path($thumbnailPath), 150, 150);
+        $thumbnailDiskPath = Storage::disk('public')->path(str_replace('storage/', '', $thumbnailPath));
+        $this->createThumbnail($thumbnailDiskPath, 150, 150);
 
         return compact('imagePath', 'thumbnailPath', 'filenametostore');
     }
@@ -48,12 +49,11 @@ class OrganisationLogoUploadService
         $request->file('image')->storeAs('public/organisation_logos', $filenametostore);
         $request->file('image')->storeAs('public/organisation_logos/thumbnail', $filenametostore);
 
-        //create medium thumbnail
-        $thumbnailPath = public_path('storage/organisation_logos/thumbnail/' . $filenametostore);
-        $this->createThumbnail($thumbnailPath, 150, 150);
-
         $imagePath = 'storage/organisation_logos/' . $filenametostore;
         $thumbnailPath = 'storage/organisation_logos/thumbnail/' . $filenametostore;
+
+        $thumbnailDiskPath = Storage::disk('public')->path('organisation_logos/thumbnail/' . $filenametostore);
+        $this->createThumbnail($thumbnailDiskPath, 150, 150);
 
         return compact('imagePath', 'thumbnailPath', 'filenametostore');
     }
@@ -77,11 +77,21 @@ class OrganisationLogoUploadService
      * Saves an image to disk from a base64 encoded string
      */
     protected function saveImageFromBase64($param, $folder, $fileName = null) {
-        list($extension, $content) = explode(';', $param);
-        $tmpExtension = explode('/', $extension);
+        if (!str_contains($param, ';base64,')) {
+            throw new \InvalidArgumentException('Invalid base64 image payload.');
+        }
+
+        list($header, $content) = explode(';base64,', $param, 2);
+        $tmpExtension = explode('/', $header);
         preg_match('/.([0-9]+) /', microtime(), $m);
         $fileName = $fileName ? $fileName . ".{$tmpExtension[1]}" : sprintf('img%s%s.%s', date('YmdHis'), $m[1], $tmpExtension[1]);
-        $content = explode(',', $content)[1];
+        $content = str_replace(' ', '+', $content);
+        $decodedContent = base64_decode($content, true);
+
+        if ($decodedContent === false) {
+            throw new \InvalidArgumentException('Image source not readable: invalid base64 content.');
+        }
+
         $storage = Storage::disk('public');
 
         $checkDirectory = $storage->exists($folder);
@@ -90,7 +100,7 @@ class OrganisationLogoUploadService
             $storage->makeDirectory($folder);
         }
 
-        $storage->put($folder . '/' . $fileName, base64_decode($content), 'public');
+        $storage->put($folder . '/' . $fileName, $decodedContent, 'public');
 
         return 'storage/' . $folder . '/' . $fileName;
     }

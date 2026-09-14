@@ -23,7 +23,7 @@ class ContributionService
             ->all();
     }
 
-    public function getContributionYearsForMember($organisationMemberId){
+    public function getContributionYearsForMember(mixed $organisationMemberId){
         if( !$organisationMemberId ) {
             return $this->getAvailableContributionYears();
         }
@@ -34,7 +34,7 @@ class ContributionService
             ->all();
     }
 
-    public function getContributionTypesForMember($organisationMemberId) {
+    public function getContributionTypesForMember(mixed $organisationMemberId) {
         if( !$organisationMemberId ) {
             return ContributionType::all(['id', 'name']);
         }   
@@ -46,7 +46,7 @@ class ContributionService
         return ContributionType::whereIn('id', $contributionTypeIds)->select(['id', 'name'])->get();
     }
 
-    public function getContributionCurrenciesForMember($organisationMemberId) {
+    public function getContributionCurrenciesForMember(mixed $organisationMemberId) {
         if( !$organisationMemberId ) {
             return Currency::all(['id', 'currency_code']);
         }   

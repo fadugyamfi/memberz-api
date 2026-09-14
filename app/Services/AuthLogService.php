@@ -12,7 +12,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('logout')
-            ->log(__("User \":account_name\" logged out", ['account_name' => $account->member->name]));
+            ->log(__("User ':account_name' logged out", ['account_name' => $account->member->name]));
     }
 
     public function logLoginSuccess(MemberAccount $account) {
@@ -21,7 +21,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("User login by :account_name successful", ['account_name' => $account->member->name]));
+            ->log(__("User login by ':account_name' successful", ['account_name' => $account->member->name]));
     }
 
     public function logLoginFailure(MemberAccount $account) {
@@ -30,7 +30,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("User login by :account_name failed", ['account_name' => $account->member->name]));
+            ->log(__("User login by ':account_name' failed", ['account_name' => $account->member->name]));
     }
 
     public function logNewAccountRegistered(MemberAccount $account) {
@@ -39,7 +39,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("New account registered by :account_name", ['account_name' => $account->member->name]));
+            ->log(__("New account registered by ':account_name'", ['account_name' => $account->member->name]));
     }
 
     public function logPasswordReset(MemberAccount $account) {
@@ -48,7 +48,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("Password reset for account of :account_name", ['account_name' => $account->member->name]));
+            ->log(__("Password reset for account of ':account_name'", ['account_name' => $account->member->name]));
     }
 
     public function logAccountActivated(MemberAccount $account) {
@@ -57,7 +57,7 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("User \":account_name\" activated account", ['account_name' => $account->member->name]));
+            ->log(__("User ':account_name' activated account", ['account_name' => $account->member->name]));
     }
 
     public function logPasswordResetLinkRequested(MemberAccount $account) {
@@ -66,6 +66,6 @@ class AuthLogService {
             ->causedBy($account)
             ->performedOn($account)
             ->event('login')
-            ->log(__("Password reset link requested by \":account_name\"", ['account_name' => $account->member->name]));
+            ->log(__("Password reset link requested by ':account_name'", ['account_name' => $account->member->name]));
     }
 }

@@ -28,7 +28,7 @@ class ConnectBindSmsService {
      * @param string
      * @return $this for method chaining
      */
-    public function setCredentials($username, $password) {
+    public function setCredentials(string $username, string $password) {
         $this->settings['username'] = $username;
         $this->settings['password'] = $password;
         return $this;
@@ -40,7 +40,7 @@ class ConnectBindSmsService {
      * @param string
      * @return $this for method chaining
      */
-    public function setSender($sender) {
+    public function setSender(string $sender) {
         $this->settings['sender'] = $sender;
         return $this;
     }
@@ -51,12 +51,12 @@ class ConnectBindSmsService {
      * @param string
      * @return $this for method chaining
      */
-    public function setDefaultPrefix($prefix) {
+    public function setDefaultPrefix(string $prefix) {
         $this->settings['default_prefix'] = $prefix;
         return $this;
     }
 
-    public function send($to = null, $text = null, $sender_id = 'Memberz') {
+    public function send(string $to = null, string $text = null, string $sender_id = 'Memberz') {
 
         if ($to == null) {
             $to = "+233277593003";
@@ -128,7 +128,7 @@ class ConnectBindSmsService {
         }
     }
 
-    public function fakeRequest($params) {
+    public function fakeRequest(array $params) {
         $response = "1701|{$params['destination']}|" . Str::uuid() . "|fake-response";
         Log::info($response);
 
@@ -142,7 +142,7 @@ class ConnectBindSmsService {
         ];
     }
 
-    public function makeRequest($params) {
+    public function makeRequest(array $params) {
         $responseObj = Http::get(ConnectBindSmsService::CB_SEND_URL, $params);
 
         // $maskedParams = collect($params)->merge(['password' => 'x_x_x'])->toArray();
@@ -158,7 +158,7 @@ class ConnectBindSmsService {
         ];
     }
 
-    public function getCodeMessage($code) {
+    public function getCodeMessage(string $code) {
         switch($code) {
             case '1702': return 'Invalid URL. One of the parameters was not provided';
             case '1703': return 'Invalid value in username or password parameter.';

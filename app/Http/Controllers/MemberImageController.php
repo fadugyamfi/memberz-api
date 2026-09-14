@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MemberImageRequest;
 use App\Models\MemberImage;
 use App\Services\ProfileImageUploadService;
+use Illuminate\Support\Facades\Log;
 use LaravelApiBase\Http\Controllers\ApiControllerBehavior;
 
 /**
@@ -35,6 +36,7 @@ class MemberImageController extends Controller
 
             return $this->apiStore($request);
         } catch(\Exception $e) {
+            Log::error($e->getMessage(), ['exception' => $e]);
             return response()->json(['message' => $e->getMessage()], 500);
         }
     }
