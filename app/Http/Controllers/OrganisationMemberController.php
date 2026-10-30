@@ -6,6 +6,7 @@ use App\Http\Requests\OrganisationMemberRequest;
 use App\Models\Member;
 use App\Models\Organisation;
 use App\Models\OrganisationMember;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use LaravelApiBase\Http\Controllers\ApiController;
@@ -19,11 +20,13 @@ class OrganisationMemberController extends Controller
 
     use ApiControllerBehavior {
         store as apiStore;
+        update as apiUpdate;
     }
 
     public function __construct(OrganisationMember $organisationMember)
     {
         $this->setApiModel($organisationMember);
+        $this->setApiResource(\App\Http\Resources\OrganisationMemberResource::class);
     }
 
     public function store(OrganisationMemberRequest $request)
@@ -52,8 +55,36 @@ class OrganisationMemberController extends Controller
             ]);
         }
 
+        $membership = $this->Model->store($request);
 
-        return $this->apiStore($request);
+        if ($request->has('tags')) {
+            $membership->syncTagsWithType($this->normalizeTagsInput($request->input('tags', [])), $request->input('tag_type', 'membership'));
+        }
+
+        return new $this->Resource($membership);
+    }
+
+    public function update(OrganisationMemberRequest $request, $id)
+    {
+        $membership = $this->Model->modify($request, $id);
+
+        if ($request->has('tags')) {
+            $membership->syncTagsWithType($this->normalizeTagsInput($request->input('tags', [])), $request->input('tag_type', 'membership'));
+            $membership = $membership->fresh();
+        }
+
+        return new $this->Resource($membership);
+    }
+
+    protected function normalizeTagsInput(array $tags): array
+    {
+        return collect($tags)->map(function ($tag) {
+            if (is_numeric($tag)) {
+                return Tag::query()->find((int) $tag);
+            }
+
+            return $tag;
+        })->filter()->values()->all();
     }
 
     /**

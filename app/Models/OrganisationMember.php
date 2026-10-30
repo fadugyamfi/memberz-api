@@ -15,11 +15,12 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use NunoMazer\Samehouse\BelongsToTenants;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Tags\HasTags;
 
 class OrganisationMember extends ApiModel
 {
 
-    use BelongsToTenants, SoftDeletesWithActiveFlag, HasCakephpTimestamps, LogModelActivity, HasFactory;
+    use BelongsToTenants, SoftDeletesWithActiveFlag, HasCakephpTimestamps, LogModelActivity, HasFactory, HasTags;
 
     protected $table = 'organisation_members';
 
@@ -239,6 +240,17 @@ class OrganisationMember extends ApiModel
 
         if( $request->dayname ) {
             $builder->where(DB::raw('DAYNAME(members.dob)'), $request->dayname);
+        }
+
+        if( $request->tag_ids ) {
+            $tagIds = array_filter(array_map('trim', explode(',', $request->tag_ids)));
+
+            // require every selected tag (AND), not just any one of them
+            foreach ($tagIds as $tagId) {
+                $builder->whereHas('tags', function ($query) use ($tagId) {
+                    $query->where('tags.id', $tagId);
+                });
+            }
         }
 
         if( $request->monthname ) {

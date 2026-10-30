@@ -45,7 +45,10 @@ class OrganisationMemberRequest extends FormRequest
             'mobile_number' => ['required_without:member_id', 'string'],
             'gender' => ['string', 'required_without:member_id', 'in:male,female'],
             'dob' => ['date', 'nullable'],
-            'email' => ['email', 'nullable']
+            'email' => ['email', 'nullable'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['nullable'],
+            'tag_type' => ['nullable', 'string']
         ];
     }
 
