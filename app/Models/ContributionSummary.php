@@ -116,7 +116,7 @@ class ContributionSummary extends ApiModel
             ->getByCurrencyId($contribution->currency_id);
     }
 
-    public function scopeGetReportByYear(Builder $query, int $year, int $contribution_type_id = null): Builder
+    public function scopeGetReportByYear(Builder $query, int $year, int $contribution_type_id = 0): Builder
     {
         $query = $query->getByOrganisationId(Landlord::getTenants()->first())->getByYear($year);
 
@@ -127,7 +127,7 @@ class ContributionSummary extends ApiModel
         return $query;
     }
 
-    public function scopeGetReportByMonthYear(Builder $query, int $month, int $year, int $contribution_type_id = null): Builder
+    public function scopeGetReportByMonthYear(Builder $query, int $month, int $year, int $contribution_type_id = 0): Builder
     {
         return $query->getReportByYear($year, $contribution_type_id)->getByMonth($month);
     }
