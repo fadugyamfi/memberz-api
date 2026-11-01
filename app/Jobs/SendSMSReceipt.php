@@ -59,7 +59,7 @@ class SendSMSReceipt implements ShouldQueue
 
         $periods = $this->getContributionPeriods($this->contribution);
 
-        $formatter = NumberFormatter::create("gh_GH", NumberFormatter::CURRENCY);
+        $formatter = NumberFormatter::create("en_GH", NumberFormatter::CURRENCY);
         $amount = $formatter->formatCurrency($this->contribution->amount, $this->contribution->currency?->currency_code);
         $amount = str_replace("\xC2\xA0", ' ', $amount); // normalize non-breaking space (U+00A0) inserted by NumberFormatter
 
