@@ -106,7 +106,7 @@ class ScheduleBirthdayMessages extends Command
         $membersBirthdayToday->each(function ($member) use ($smsAccount, $message, $messageTime) {
             $profileLog = "{$smsAccount->organisation_id}: {$member->first_name} {$member->last_name}, {$member->mobile_number}";
 
-            if (!$member->mobile_number || strlen($member->mobile_number) < 9) {
+            if (!$member->mobile_number || \strlen($member->mobile_number) < 9) {
                 Log::info("Birthday Message: Skipping Empty/Invalid Phone number: {$profileLog}");
                 return;
             }

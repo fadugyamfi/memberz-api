@@ -51,8 +51,8 @@ class OrganisationObserver
         Landlord::addTenant($organisation);
         Landlord::applyTenantScopesToDeferredModels();
 
-        $subscriptionTypeId = intval(request('subscription_type_id'));
-        $subscriptionLength = intval(request('subscription_length'));
+        $subscriptionTypeId = \intval(request('subscription_type_id'));
+        $subscriptionLength = \intval(request('subscription_length'));
 
         if( !$subscriptionTypeId ) {
             $subscriptionTypeId = SubscriptionType::freePlan()->first()->id;

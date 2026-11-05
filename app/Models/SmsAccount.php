@@ -66,11 +66,12 @@ class SmsAccount extends ApiModel
     }
 
     public function getAvailableCreditAttribute() {
-        return intval($this->account_balance) + intval($this->bonus_balance);
+        return \intval($this->account_balance) + \intval($this->bonus_balance);
     }
 
     public function getCreditsAvailable() {
-        return intval($this->account_balance) + intval($this->bonus_balance);
+        // Special function 'intval' should be called in global namespace to allow compiler optimization.PHP(PHP6616)
+        return \intval($this->account_balance) + \intval($this->bonus_balance);
     }
 
     public function hasCredit() {
@@ -80,8 +81,8 @@ class SmsAccount extends ApiModel
     public function deductCredit(int $credit = 1) {
 
         $credit_remaining = 0;
-        $bonus = intval($this->bonus_balance);
-        $credit_bal = intval($this->account_balance);
+        $bonus = \intval($this->bonus_balance);
+        $credit_bal = \intval($this->account_balance);
 
         if( $bonus >= $credit ) {
             $bonus -= $credit;
@@ -169,6 +170,6 @@ class SmsAccount extends ApiModel
     public static function isApprovedSenderId(string $senderId) {
         $account = SmsAccount::where('sender_id', $senderId)->first();
 
-        return $account && $account->senderIdApproved();
+        return $account?->senderIdApproved();
     }
 }

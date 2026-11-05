@@ -10,7 +10,6 @@ use App\Traits\HasCakephpTimestamps;
 use App\Traits\PersonalizesSmsMessage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use Spatie\Activitylog\LogOptions;
 
 class SmsBroadcast extends ApiModel
@@ -131,7 +130,7 @@ class SmsBroadcast extends ApiModel
     }
 
     public function getMessagePagesAttribute() {
-        return ceil(strlen($this->message) / 160);
+        return ceil(\strlen($this->message) / 160);
     }
 
     public function getSenderIdAttribute() {

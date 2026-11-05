@@ -7,6 +7,7 @@ use App\Models\ContributionReceipt;
 use App\Models\ContributionSummary;
 use App\Models\ContributionType;
 use App\Models\Currency;
+use App\Models\Expenditure\Expense;
 use App\Models\SmsAccountMessage;
 use Illuminate\Support\Facades\Log;
 
@@ -18,7 +19,10 @@ class ContributionService
     public function getAvailableContributionYears(){
         return collect(SmsAccountMessage::withoutGlobalScopes()->latestYears()->get()->pluck('year'))
             ->merge( Contribution::getLatestYears()->get()->pluck('year') )
+            ->merge( Expense::query()->selectRaw('DISTINCT YEAR(transaction_dt) as year')->pluck('year') )
+            ->filter()
             ->unique()
+            ->sortDesc()
             ->values()
             ->all();
     }

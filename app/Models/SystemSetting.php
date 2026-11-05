@@ -49,7 +49,7 @@ class SystemSetting extends ApiModel
         $setting = SystemSetting::where('name', self::SMS_CREDITS)->first();
 
         if( $setting && $setting->value >= $credits ) {
-            $setting->value = intval($setting->value) - $credits;
+            $setting->value = \intval($setting->value) - $credits;
             $setting->save();
         }
 

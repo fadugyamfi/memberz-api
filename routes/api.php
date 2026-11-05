@@ -10,6 +10,7 @@ use App\Http\Controllers\ContributionPaymentTypeController;
 use App\Http\Controllers\ContributionReceiptController;
 use App\Http\Controllers\ContributionReceiptSettingController;
 use App\Http\Controllers\ContributionSummaryReportController;
+use App\Http\Controllers\ExpenseSummaryReportController;
 use App\Http\Controllers\ContributionTypeController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\CurrencyController;
@@ -307,6 +308,11 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
         Route::get('/totals_by_category', 'totalsByCategory');
         Route::get('/category_breakdown', 'categoryBreakdown');
         Route::get('/trend_report', 'getTrendReport');
+    });
+
+    Route::prefix('expense_summaries')->controller(ExpenseSummaryReportController::class)->group(function() {
+        Route::get('trend_report', 'getTrendReport');
+        Route::get('category_breakdown', 'categoryBreakdown');
     });
 
     Route::prefix('finance_reporting')->group(function() {

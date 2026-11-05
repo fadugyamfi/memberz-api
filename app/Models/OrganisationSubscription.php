@@ -110,7 +110,7 @@ class OrganisationSubscription extends Model implements ApiModelInterface
             $total_diff = $sub_start_dt->diff($sub_end_dt);
             $total_days = $total_diff->days == 99999 || !$total_diff->days ? 0 : $total_diff->days;
 
-            $total_c_plan_cost = doubleval($invoice->total_due);
+            $total_c_plan_cost = \doubleval($invoice->total_due);
             $per_day_cost = $total_c_plan_cost / $total_days;
             $remaining_days_cost = $days_remaining * $per_day_cost;
             $remaining_months = $diff->m;

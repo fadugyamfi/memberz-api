@@ -170,7 +170,7 @@ class SubscriptionManagementService {
         if ($invoice) {
             $this->addInvoiceItems($invoice, $subscriptionType, $subscriptionLength);
             $this->applyDiscounts($invoice, $subscriptionType, $subscriptionLength);
-            $this->applyProratedDiscountOnUpgrade($invoice, $subscriptionType, $subscriptionLength, $transactionType->name);
+            $this->applyProratedDiscountOnUpgrade($invoice, $subscriptionType, $transactionType->name);
         }
 
         return $invoice;
@@ -183,9 +183,9 @@ class SubscriptionManagementService {
                 'qty' => $subscriptionLength,
                 'product_type' => 'subscription',
                 'product_id' => $subscriptionType->id,
-                'description' => $subscriptionType->description . ' Subscription ' . ($subscriptionType->billing_required ? '(1 Month)' : ''),
+                'description' => "{$subscriptionType->description} Subscription " . ($subscriptionType->billing_required ? '(1 Month)' : ''),
                 'unit_price' => $subscriptionType->initial_price,
-                'total' => $subscriptionLength * doubleval($subscriptionType->initial_price),
+                'total' => $subscriptionLength * \doubleval($subscriptionType->initial_price),
             ]),
         ]);
     }
@@ -200,17 +200,17 @@ class SubscriptionManagementService {
                     'qty' => $discountMonths,
                     'product_type' => 'subscription',
                     'product_id' => $subscriptionType->id,
-                    'description' => $subscriptionType->description . ' Subscription Discount',
+                    'description' => "{$subscriptionType->description} Subscription Discount",
                     'unit_price' => -$subscriptionType->initial_price,
-                    'total' => -intval($discountMonths) * doubleval($subscriptionType->initial_price),
+                    'total' => -\intval($discountMonths) * \doubleval($subscriptionType->initial_price),
                 ]),
             ]);
         }
     }
 
-    public function applyProratedDiscountOnUpgrade(OrganisationInvoice $invoice, SubscriptionType $subscriptionType, string $transactionType)
+    public function applyProratedDiscountOnUpgrade(OrganisationInvoice $invoice, SubscriptionType $subscriptionType, string $transactionTypeName)
     {
-        if ($transactionType != 'Subscription Upgrade') {
+        if ($transactionTypeName != 'Subscription Upgrade') {
             return;
         }
 
@@ -222,7 +222,7 @@ class SubscriptionManagementService {
                     'qty' => 1,
                     'product_type' => 'subscription',
                     'product_id' => $subscriptionType->id,
-                    'description' => $subscriptionType->description . ' Prorate Discount',
+                    'description' => "{$subscriptionType->description} Prorate Discount",
                     'unit_price' => -$subscription->remaining_balance,
                     'total' => -$subscription->remaining_balance,
                 ]),

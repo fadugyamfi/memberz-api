@@ -126,4 +126,9 @@ class Expense extends ApiModel
     public function scopeByCurrencyId(Builder $query, int $currency_id) : Builder {
         return $query->where( $this->getTable() . '.currency_id', $currency_id);
     }
+
+    public function scopeExpenditure(Builder $query): Builder {
+        return $query->where('expenses.transaction_type', 'Debit')
+            ->whereNotNull('expenses.expense_type_id');
+    }
 }

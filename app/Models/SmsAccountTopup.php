@@ -13,7 +13,7 @@ class SmsAccountTopup extends ApiModel
 
     use SoftDeletesWithDeletedFlag, HasCakephpTimestamps, LogModelActivity;
 
-    const DELETED_AT = 'deleted';
+    public const DELETED_AT = 'deleted';
 
     /**
      * The database table used by the model.

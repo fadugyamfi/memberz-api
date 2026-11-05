@@ -167,7 +167,7 @@ class ContributionSummary extends ApiModel
         $weeks = 1;
 
         for ($i = 1; $i <= $elapsed; $i++) {
-            $dayfind = $cut . (strlen($i) < 2 ? '0' . $i : $i);
+            $dayfind = $cut . (\strlen($i) < 2 ? '0' . $i : $i);
             $daytimestamp = strtotime($dayfind);
 
             $day = strtolower(date("l", $daytimestamp));
