@@ -62,7 +62,7 @@ class ExpenseAccount extends ApiModel
 
     public function bank()
     {
-        return $this->belongsTo(Bank::class);
+        return $this->belongsTo(Bank::class)->withTrashed();
     }
 
     public function currency() {

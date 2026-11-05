@@ -25,7 +25,7 @@ class Bank extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['country_id', 'name', 'short_code', 'swift_code', 'address', 'phone_numbers', 'email', 'created', 'modifid', 'deleted'];
+    protected $fillable = ['country_id', 'name', 'short_code', 'swift_code', 'category', 'address', 'phone_numbers', 'email', 'created', 'modifid', 'deleted'];
 
     /**
      * The attributes excluded from the model's JSON form.
