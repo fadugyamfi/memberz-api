@@ -46,7 +46,8 @@ class ExpenseRequestController extends Controller
                     'currency_id' => $item['currency_id'],
                     'quantity' => $item['quantity'],
                     'unit_price' => $item['unit_price'],
-                    'total' => $item['total']
+                    'total' => $item['total'],
+                    'expense_type_id' => $item['expense_type_id'] ?? null
                 ]);
             }
         }

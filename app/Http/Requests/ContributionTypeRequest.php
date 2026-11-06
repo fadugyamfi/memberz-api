@@ -42,6 +42,7 @@ class ContributionTypeRequest extends ApiRequest
             'fix_amount_per_period' => 'nullable|boolean',
             'currency_id' => 'nullable|numeric|exists:currencies,id',
             'fixed_amount' => 'nullable|numeric',
+            'period' => 'nullable|in:Weekly,Monthly,Quarterly,Yearly',
             'system_generated' => 'nullable|boolean',
             'active' => 'nullable|boolean'
         ];

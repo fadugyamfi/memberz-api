@@ -65,7 +65,11 @@ use App\Http\Controllers\OrganisationTypeController;
 use App\Http\Controllers\PaymentPlatformController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\Reporting\AccountStatementController;
 use App\Http\Controllers\Reporting\ContributorsByTypeController;
+use App\Http\Controllers\Reporting\DuesArrearsController;
+use App\Http\Controllers\Reporting\ExpenseLedgerController;
+use App\Http\Controllers\Reporting\ExpenseRequestsReportController;
 use App\Http\Controllers\Reporting\IncomeAndExpenditureReportController;
 use App\Http\Controllers\Reporting\IncomeSummaryController;
 use App\Http\Controllers\Reporting\MonthlyConsolidatedReportController;
@@ -322,6 +326,10 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
         Route::get('/monthly_consolidated_report', MonthlyConsolidatedReportController::class);
         Route::get('/contributors_by_type', ContributorsByTypeController::class);
         Route::get('/income_and_expenditure_report', IncomeAndExpenditureReportController::class);
+        Route::get('/expense_requests_report', ExpenseRequestsReportController::class);
+        Route::get('/expense_ledger', ExpenseLedgerController::class);
+        Route::get('/dues_arrears', DuesArrearsController::class);
+        Route::get('/account_statement', AccountStatementController::class);
     });
 
     Route::apiResource('/expenses', ExpenseController::class);

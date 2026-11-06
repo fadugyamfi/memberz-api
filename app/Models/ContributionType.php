@@ -25,7 +25,7 @@ class ContributionType extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'name', 'description', 'member_required', 'fix_amount_per_period', 'currency_id', 'fixed_amount', 'system_generated', 'active'];
+    protected $fillable = ['organisation_id', 'name', 'description', 'member_required', 'fix_amount_per_period', 'period', 'currency_id', 'fixed_amount', 'system_generated', 'active'];
 
     /**
      * The attributes excluded from the model's JSON form.

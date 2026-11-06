@@ -43,6 +43,7 @@ class UpdateExpenseRequestRequest extends FormRequest implements ApiFormRequest
             'items.*.quantity' => 'required|numeric|min:1',
             'items.*.unit_price' => 'required|numeric|min:0',
             'items.*.total' => 'required|numeric|min:0',
+            'items.*.expense_type_id' => 'nullable|integer',
         ];
     }
 

@@ -156,6 +156,7 @@ class IncomeAndExpenditureReportController {
             ->transform(function ($d) {
                 return [
                     'period' => (int) $d->report_period,
+                    'expense_type_id' => $d->expense_type_id,
                     'expense_type_name' => $d->name,
                     'currency_code' => optional($d->currency)->currency_code,
                     'amount' => $d->amount,
