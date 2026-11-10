@@ -211,11 +211,6 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post("2fa/enable", 'enable');
         Route::post("2fa/disable", 'disable');
     });
-
-    Route::controller(ActivityLogController::class)->group(function () {
-        Route::get('activity_logs/search', 'search');
-        Route::get('activity_logs/log_groups', 'logGroups');
-    });
 });
 
 /**
@@ -223,6 +218,11 @@ Route::middleware(['auth:api'])->group(function () {
  * User must belong to a valid organisation to access the following routes
  */
 Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
+    Route::controller(ActivityLogController::class)->group(function () {
+        Route::get('activity_logs/search', 'search');
+        Route::get('activity_logs/log_groups', 'logGroups');
+    });
+
     Route::controller(OrganisationMemberController::class)->group(function () {
         Route::get('organisation_members/statistics', 'statistics');
         Route::get('organisation_members/unapproved', 'unapproved');

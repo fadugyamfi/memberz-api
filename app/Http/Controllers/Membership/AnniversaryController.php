@@ -17,6 +17,7 @@ class AnniversaryController extends Controller
         $limit = $request->limit ?? 30;
 
         $query = OrganisationMemberAnniversary::query()
+            ->active()
             // ->join('organisation_members', 'organisation_members.id', '=', 'organisation_member_anniversaries.organisation_member_id')
             // ->join('members', 'members.id', '=', 'organisation_members.member_id')
             // ->selectRaw('organisation_members.*')
@@ -43,7 +44,7 @@ class AnniversaryController extends Controller
 
         $anniversaries = $query->orderBy('anniversary_date', 'asc')
             // ->orderBy('members.last_name', 'asc')
-            ->with('organisationMember.member')
+            ->with(['organisationMember.member', 'organisationAnniversary'])
             ->paginate($limit);
 
         return response()->json($anniversaries);
