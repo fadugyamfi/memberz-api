@@ -180,9 +180,14 @@ class ContributionSummaryReportController extends Controller
             });
     }
 
+    /**
+     * Rebuild Contribution Summaries
+     *
+     * Recomputes the active organisation's summary rows from its live contributions.
+     */
     public function rebuild() {
         try {
-            $this->contributionService->rebuildContributionSummaries();
+            $rows = $this->contributionService->rebuildContributionSummaries();
         } catch (\Exception | \Throwable $e) {
              return response()->json([
                 'message' => 'Failed to rebuild contribution summaries', 
@@ -190,6 +195,6 @@ class ContributionSummaryReportController extends Controller
             ], 500);  
         }
 
-        return response()->json(['message' => 'Contribution summaries rebuilt successfully']);
+        return response()->json(['message' => 'Contribution summaries rebuilt successfully', 'rows' => $rows]);
     }
 }

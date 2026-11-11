@@ -312,6 +312,7 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
         Route::get('/totals_by_category', 'totalsByCategory');
         Route::get('/category_breakdown', 'categoryBreakdown');
         Route::get('/trend_report', 'getTrendReport');
+        Route::post('/rebuild', 'rebuild');
     });
 
     Route::prefix('expense_summaries')->controller(ExpenseSummaryReportController::class)->group(function() {

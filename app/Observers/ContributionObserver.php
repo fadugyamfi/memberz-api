@@ -8,6 +8,7 @@ use App\Models\Contribution;
 use App\Models\ContributionReceiptSetting;
 use App\Models\ContributionSummary;
 use App\Services\ContributionService;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 
@@ -56,13 +57,36 @@ class ContributionObserver
     }
 
     public function updated(Contribution $contribution) {
-        $contribution->contributionReceipt->fill([
-            'receipt_dt' => request()->receipt_dt,
-            'receipt_no' => request()->receipt_no
-        ]);
-        $contribution->contributionReceipt->save();
+        $receipt = $contribution->contributionReceipt;
 
-        $this->contributionService->generateContributionSummary($contribution);
+        if (! $receipt) {
+            return; // receipt missing or soft-deleted: nothing to date the summary by
+        }
+
+        $oldDt = Carbon::parse($receipt->receipt_dt)->toDateString();
+
+        // Every (type, currency) on this receipt is affected if the receipt date moves, and this
+        // contribution may have changed type/currency, so include its original values too.
+        $combos = Contribution::where('module_contribution_receipt_id', $receipt->id)
+            ->get(['module_contribution_type_id', 'currency_id'])
+            ->map(fn ($c) => [$c->module_contribution_type_id, $c->currency_id])
+            ->push([$contribution->getOriginal('module_contribution_type_id'), $contribution->getOriginal('currency_id')])
+            ->unique(fn ($c) => implode('-', $c));
+
+        // Only overwrite what the request actually sent; a partial update must not null the receipt.
+        $receipt->fill(array_filter(request()->only(['receipt_dt', 'receipt_no']), fn ($v) => $v !== null));
+        $receipt->save();
+
+        $dates = collect([$oldDt, $receipt->receipt_dt])
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique();
+
+        // Refresh old and new keys so the previous row doesn't keep the amount (double count).
+        foreach ($combos as [$typeId, $currencyId]) {
+            foreach ($dates as $dt) {
+                $this->contributionService->refreshSummary($contribution->organisation_id, $typeId, $currencyId, $dt);
+            }
+        }
     }
 
     public function deleted(Contribution $contribution) {

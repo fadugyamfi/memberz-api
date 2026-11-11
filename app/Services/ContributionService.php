@@ -9,7 +9,9 @@ use App\Models\ContributionType;
 use App\Models\Currency;
 use App\Models\Expenditure\Expense;
 use App\Models\SmsAccountMessage;
-use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use NunoMazer\Samehouse\Facades\Landlord;
 
 class ContributionService
 {
@@ -62,46 +64,55 @@ class ContributionService
         return Currency::whereIn('id', $currencyIds)->select(['id', 'currency_code'])->get();
     }
 
-    public function rebuildContributionSummaries() {
-        ContributionSummary::truncate();
-
-        /**
-         * Pulling all contributions will results in too much memory usage, 
-         * so we will pull contributions by receipt date and update/create summary 
-         * record for each receipt date. Also, we will pull at most 1 contribution record with receipt 
-         * for each receipt date to get the contribution type and currency for the summary record.
-         */
-        $receiptDates = ContributionReceipt::selectRaw('DISTINCT DATE(receipt_dt) as receipt_dt')->pluck('receipt_dt');
-
-        foreach ($receiptDates as $receipt_dt) {
-            try {
-                $contribution = Contribution::with('contributionReceipt')
-                ->whereHas('contributionReceipt', function($query) use ($receipt_dt) {
-                    $query->whereDate('receipt_dt', $receipt_dt);
-                })->first();
-    
-                if ($contribution) {
-                    $this->generateContributionSummary($contribution);
-                }
-            } catch (\Exception $e) {
-                // Log the error and continue with the next receipt date
-                Log::error('Failed to generate contribution summary for receipt date: ' . $receipt_dt . '. Error: ' . $e->getMessage());
-            }
-        }
-
-        return true;
-    }
-        
     /**
-     * Generate or update contribution summary record for the contribution receipt date. 
-     * This method should be called when creating, updating or deleting a contribution 
+     * Rebuild the active organisation's summaries with one set-based INSERT ... SELECT inside a
+     * transaction (a failure leaves the old summaries in place). One row per organisation, type,
+     * currency and receipt date, built from active contributions on active receipts.
+     *
+     * The week expression mirrors ContributionSummary::getWeeks($date, 'Monday'): 1 + the number of
+     * Mondays between the 1st of the month and the date, inclusive.
+     *
+     * @return int number of summary rows created
+     */
+    public function rebuildContributionSummaries(): int {
+        $organisationId = Landlord::getTenants()->first();
+        $table = (new ContributionSummary())->getTable();
+        $contributions = (new Contribution())->getTable();
+        $receipts = (new ContributionReceipt())->getTable();
+
+        $firstMondayOffset = "((7 - WEEKDAY(DATE_FORMAT(t.d, '%Y-%m-01'))) % 7)";
+        $week = "1 + IF({$firstMondayOffset} <= DAY(t.d) - 1, FLOOR((DAY(t.d) - 1 - {$firstMondayOffset}) / 7) + 1, 0)";
+
+        $sql = "INSERT INTO {$table}
+                (organisation_id, receipt_dt, module_contribution_type_id, week, month, year, currency_id, amount, created, modified, deleted)
+            SELECT t.organisation_id, t.d, t.module_contribution_type_id, {$week}, MONTH(t.d), YEAR(t.d), t.currency_id, SUM(t.amount), NOW(), NOW(), 0
+            FROM (
+                SELECT c.organisation_id, c.module_contribution_type_id, c.currency_id, c.amount, DATE(r.receipt_dt) AS d
+                FROM {$contributions} c
+                JOIN {$receipts} r ON r.id = c.module_contribution_receipt_id
+                WHERE c.active = 1 AND r.active = 1 AND r.receipt_dt IS NOT NULL"
+                . ($organisationId ? ' AND c.organisation_id = ?' : '') . "
+            ) t
+            GROUP BY t.organisation_id, t.module_contribution_type_id, t.currency_id, t.d";
+
+        return DB::transaction(function () use ($sql, $organisationId) {
+            // Tenant-scoped hard delete (toBase keeps the tenant scope but skips the soft-delete
+            // override). truncate() would wipe every tenant.
+            ContributionSummary::query()->toBase()->delete();
+
+            return DB::affectingStatement($sql, $organisationId ? [$organisationId] : []);
+        });
+    }
+
+    /**
+     * Generate or update contribution summary record for the contribution receipt date.
+     * This method should be called when creating, updating or deleting a contribution
      * record to keep the summary record up to date.
-     * 
+     *
      * @param Contribution $contribution The contribution record that is being created, updated or deleted
-     * @return ContributionSummary The generated or updated contribution summary record
      * @throws \Exception If the receipt date is not found for the contribution record
      */
-    public function generateContributionSummary(Contribution $contribution): ContributionSummary {
+    public function generateContributionSummary(Contribution $contribution): ?ContributionSummary {
         $contribution->load('contributionReceipt');
 
         $receipt_dt = $contribution->contributionReceipt?->receipt_dt;
@@ -110,16 +121,38 @@ class ContributionService
             throw new \Exception('Receipt date not found for contribution ID: ' . $contribution->id);
         }
 
-        $existingSummaryRecord = ContributionSummary::getExistingSummaryRecord($receipt_dt, $contribution)->first();
-        $sumAmount = Contribution::getSummaryData($receipt_dt, $contribution)->sum('amount');
+        return $this->refreshSummary(
+            $contribution->organisation_id,
+            $contribution->module_contribution_type_id,
+            $contribution->currency_id,
+            $receipt_dt
+        );
+    }
 
-        if ($existingSummaryRecord) {
-            $existingSummaryRecord->amount = $sumAmount;
-            $existingSummaryRecord->save();
-        } else {
-            $existingSummaryRecord = (new ContributionSummary())->createSummary($receipt_dt, $sumAmount, $contribution);
+    /**
+     * Recompute one summary row from the live contributions for the given key.
+     * Callable for keys that no longer match any contribution (e.g. the old key after
+     * an edit moved a contribution), in which case the existing row drops to 0.
+     */
+    public function refreshSummary(int $organisationId, int $typeId, int $currencyId, string $receipt_dt): ?ContributionSummary {
+        $receipt_dt = Carbon::parse($receipt_dt)->toDateString();
+
+        $key = (new Contribution())->forceFill([
+            'organisation_id' => $organisationId,
+            'module_contribution_type_id' => $typeId,
+            'currency_id' => $currencyId,
+        ]);
+
+        $existing = ContributionSummary::getExistingSummaryRecord($receipt_dt, $key)->first();
+        $sumAmount = Contribution::getSummaryData($receipt_dt, $key)->sum('amount');
+
+        if ($existing) {
+            $existing->amount = $sumAmount;
+            $existing->save();
+            return $existing;
         }
 
-        return $existingSummaryRecord;
+        // Nothing to summarise and no stale row to zero out.
+        return $sumAmount > 0 ? (new ContributionSummary())->createSummary($receipt_dt, $sumAmount, $key) : null;
     }
 }

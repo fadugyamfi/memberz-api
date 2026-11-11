@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * @group Finance Reporting
  * 
  * Returns income and expenditure grouped by type, currency, and year. 
- * Income is derived from contributions while expenditure is derived from expenses. 
+ * Income is derived from contributions (bucketed by receipt date) while expenditure is derived from expenses. 
  * The report can be filtered by specific years or a date range. 
  * If no filters are provided, the report defaults to the current year.
  * 
@@ -81,14 +81,18 @@ class IncomeAndExpenditureReportController {
             $keys = $this->resolveYears($request) ?: [(int) date('Y')];
         }
 
-        // Income will be contributions grouped by type, currency, and period.
-        $periodColumn = $monthMode ? 'module_member_contributions.month' : 'module_member_contributions.year';
+        // Income will be contributions grouped by type, currency, and period. The period is the
+        // receipt date (when the money was received), not the contribution's editable `year`/`month`
+        // columns, so this agrees with contribution_summaries.
+        $periodColumn = $monthMode ? 'MONTH(r.receipt_dt)' : 'YEAR(r.receipt_dt)';
 
         $incomeQuery = Contribution::query()
             ->byCurrencyId($request->currency_id)
             ->with('currency')
-            ->selectRaw("module_contribution_types.name, module_member_contributions.currency_id, {$periodColumn} as report_period, sum(amount) as amount")
-            ->join('module_contribution_types', 'module_contribution_types.id', '=', 'module_contribution_type_id')
+            ->selectRaw("module_contribution_types.name, module_member_contributions.currency_id, {$periodColumn} as report_period, sum(module_member_contributions.amount) as amount")
+            ->join('module_contribution_types', 'module_contribution_types.id', '=', 'module_member_contributions.module_contribution_type_id')
+            ->join('module_contribution_receipts as r', 'r.id', '=', 'module_member_contributions.module_contribution_receipt_id')
+            ->where('r.active', 1)
             ->groupBy('report_period')
             ->groupBy('module_contribution_types.name')
             ->groupBy('module_member_contributions.currency_id')
@@ -97,23 +101,12 @@ class IncomeAndExpenditureReportController {
             ->orderBy('module_member_contributions.currency_id');
 
         if ($monthMode) {
-            $incomeQuery->byYear($year);
+            $incomeQuery->whereRaw('YEAR(r.receipt_dt) = ?', [$year]);
             if ($month) {
-                $incomeQuery->where('module_member_contributions.month', $month);
+                $incomeQuery->whereRaw('MONTH(r.receipt_dt) = ?', [$month]);
             }
         } else {
-            $incomeQuery->where(function ($query) use ($keys) {
-                foreach ($keys as $index => $year) {
-                    if ($index === 0) {
-                        $query->byYear($year);
-                        continue;
-                    }
-
-                    $query->orWhere(function ($nestedQuery) use ($year) {
-                        $nestedQuery->byYear($year);
-                    });
-                }
-            });
+            $incomeQuery->whereIn(DB::raw('YEAR(r.receipt_dt)'), $keys);
         }
 
         $income = $incomeQuery->get()
