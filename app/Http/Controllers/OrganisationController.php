@@ -7,6 +7,7 @@ use App\Http\Requests\OrganisationRequest;
 use App\Http\Resources\OrganisationResource;
 use App\Models\MemberAccount;
 use App\Models\Organisation;
+use App\Models\OrganisationAccount;
 use App\Models\OrganisationMember;
 use DB;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class OrganisationController extends Controller
     use ApiControllerBehavior {
         store as apiStore;
         update as apiUpdate;
+        destroy as apiDestroy;
     }
 
     public function __construct(Organisation $organisation)
@@ -42,7 +44,38 @@ class OrganisationController extends Controller
      */
     public function update(OrganisationRequest $request, int $id)
     {
+        $this->authorizeOrgAdmin($id);
+
         return $this->apiUpdate($request, $id);
+    }
+
+    /**
+     * Delete Organisation
+     */
+    public function destroy($id)
+    {
+        $this->authorizeOrgAdmin((int) $id);
+
+        return $this->apiDestroy($id);
+    }
+
+    /**
+     * 403 unless the caller created the organisation or holds an active admin_access role in it.
+     * Queries bypass tenant scoping: the X-Tenant-Id header must not decide who may edit which org.
+     */
+    private function authorizeOrgAdmin(int $organisationId): void
+    {
+        $userId = Auth::id();
+        $owner = Organisation::withoutGlobalScopes()->where('id', $organisationId)->where('member_account_id', $userId)->exists();
+
+        $admin = $owner || OrganisationAccount::withoutGlobalScopes()
+            ->where('organisation_id', $organisationId)
+            ->where('member_account_id', $userId)
+            ->where('active', 1)->where('deleted', 0)
+            ->whereHas('organisationRole', fn ($q) => $q->where('admin_access', 1))
+            ->exists();
+
+        abort_unless($admin, 403);
     }
 
     /**

@@ -52,4 +52,9 @@ class OrganisationInvoicePayment extends Model implements ApiModelInterface
     {
         return $this->belongsTo(OrganisationInvoice::class);
     }
+
+    public function memberAccount()
+    {
+        return $this->belongsTo(MemberAccount::class);
+    }
 }

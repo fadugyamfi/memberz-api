@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use Illuminate\Support\Facades\Auth;
 use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -28,6 +29,14 @@ trait LogModelActivity {
      */
     public function tapActivity(Activity $activity, string $eventName)
     {
+        try {
+            if ($impersonatorId = Auth::payload()?->get('impersonator_id')) {
+                $activity->properties = $activity->properties->put('impersonator_id', $impersonatorId);
+            }
+        } catch (\Throwable) {
+            // no token (queue / CLI / public route): nothing to tag
+        }
+
         if( !$this->getTenantOrganisationId() || !isset($_SERVER['REMOTE_ADDR']) ) {
             return;
         }

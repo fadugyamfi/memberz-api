@@ -64,6 +64,9 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'not-impersonating' => \App\Http\Middleware\NotImpersonating::class,
+        'system-admin' => \App\Http\Middleware\SystemAdmin::class,
+        'system-admin-web' => \App\Http\Middleware\SystemAdminWebSession::class,
         'multi-tenant' => \App\Http\Middleware\MultiTenant::class,
         'multi-tenant-no-auth' => \App\Http\Middleware\MultiTenantWithoutAuthentication::class,
     ];

@@ -42,6 +42,20 @@ class MemberAccount extends Authenticatable implements ApiModelInterface, JWTSub
 
     protected $hidden = ['password', 'pass_salt'];
 
+    protected $casts = ['is_system_admin' => 'boolean'];
+
+    // is_system_admin is deliberately NOT fillable: only `php artisan memberz:system-admin` (forceFill) may set it.
+    public function isSystemAdmin(): bool
+    {
+        return (bool) $this->is_system_admin;
+    }
+
+    // Admins need 2FA everywhere except a dev machine (APP_ENV=local), where the emailed code is just friction.
+    public function hasAdminTwoFactor(): bool
+    {
+        return $this->email_2fa == 1 || app()->isLocal();
+    }
+
     public function member()
     {
         return $this->belongsTo(Member::class);

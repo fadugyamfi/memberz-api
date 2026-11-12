@@ -6,6 +6,25 @@ use App\Models\MemberAccount;
 
 class AuthLogService {
 
+    public function logImpersonationStart(MemberAccount $admin, MemberAccount $target, ?string $ip, ?string $userAgent) {
+        activity()
+            ->inLog("auth")
+            ->causedBy($admin)
+            ->performedOn($target)
+            ->event('impersonate_start')
+            ->withProperties(['ip' => $ip, 'user_agent' => $userAgent])
+            ->log("{$admin->member?->name} started a support session as {$target->member?->name}");
+    }
+
+    public function logImpersonationEnd(MemberAccount $admin, MemberAccount $target) {
+        activity()
+            ->inLog("auth")
+            ->causedBy($admin)
+            ->performedOn($target)
+            ->event('impersonate_end')
+            ->log("{$admin->member?->name} ended the support session as {$target->member?->name}");
+    }
+
     public function logLogout(MemberAccount $account) {
         activity()
             ->inLog("auth")

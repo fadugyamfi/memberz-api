@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Accounts\AccountActivationController;
 use App\Http\Controllers\Accounts\AccountPasswordChangeController;
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankController;
@@ -116,7 +117,7 @@ Route::prefix('auth')->group(function () {
     /** Authenticated auth routes */
     Route::middleware(['api'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
-        Route::post('refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
+        Route::post('refresh', [AuthController::class, 'refresh'])->name('auth.refresh')->middleware('not-impersonating');
         Route::get('me', [AuthController::class, 'me'])->name('auth.me');
     });
 });
@@ -180,24 +181,27 @@ Route::middleware(['auth:api'])->group(function () {
     Route::post('organisations/{id}/logo', [OrganisationLogoController::class, 'update'])->whereNumber('id');
 
     Route::post('events/{event}/register', EventRegistrationController::class);
+    Route::delete('impersonations', [Admin\ImpersonationController::class, 'destroy']);
 
-    Route::apiResource('banks', BankController::class);
-    Route::apiResource('countries', CountryController::class);
-    Route::apiResource('currencies', CurrencyController::class);
+    Route::apiResource('banks', BankController::class)->only(['index', 'show']);
+    Route::apiResource('countries', CountryController::class)->only(['index', 'show']);
+    Route::apiResource('currencies', CurrencyController::class)->only(['index', 'show']);
     Route::apiResource('members', MemberController::class);
-    Route::apiResource('member_accounts', MemberAccountController::class);
+    Route::apiResource('member_accounts', MemberAccountController::class)->except(['update', 'destroy']);
+    Route::put('member_accounts/{member_account}', [MemberAccountController::class, 'update'])->middleware('not-impersonating');
+    Route::delete('member_accounts/{member_account}', [MemberAccountController::class, 'destroy'])->middleware('not-impersonating');
     Route::apiResource('member_images', MemberImageController::class);
     Route::apiResource('member_relation_types', MemberRelationTypeController::class);
     Route::apiResource('member_relations', MemberRelationController::class);
-    Route::apiResource('permissions', PermissionController::class);
+    Route::apiResource('permissions', PermissionController::class)->only(['index', 'show']);
     Route::apiResource('organisations', OrganisationController::class)->whereNumber('organisation');
-    Route::apiResource('organisation_types', OrganisationTypeController::class);
-    Route::apiResource('payment_platforms', PaymentPlatformController::class);
+    Route::apiResource('organisation_types', OrganisationTypeController::class)->only(['index', 'show']);
+    Route::apiResource('payment_platforms', PaymentPlatformController::class)->only(['index', 'show']);
 
-    Route::apiResource('subscription_types', SubscriptionTypeController::class);
-    Route::apiResource('system_settings', ControllersSystemSettingController::class);
-    Route::apiResource('system_setting_category', SystemSettingCategoryController::class);
-    Route::apiResource('transaction_types', TransactionTypeController::class);
+    Route::apiResource('subscription_types', SubscriptionTypeController::class)->only(['index', 'show']);
+    Route::apiResource('system_settings', ControllersSystemSettingController::class)->only(['index', 'show']);
+    Route::apiResource('system_setting_category', SystemSettingCategoryController::class)->only(['index', 'show']);
+    Route::apiResource('transaction_types', TransactionTypeController::class)->only(['index', 'show']);
 
     Route::controller(NotificationController::class)->group(function () {
         Route::post('notifications/{id}/mark_read', 'markRead');
@@ -207,10 +211,26 @@ Route::middleware(['auth:api'])->group(function () {
     });
 
     Route::controller(TwoFactorAuthController::class)->group(function () {
-        Route::post('2fa/send-code', 'sendCode');
-        Route::post("2fa/enable", 'enable');
-        Route::post("2fa/disable", 'disable');
+        Route::post('2fa/send-code', 'sendCode')->middleware('not-impersonating');
+        Route::post("2fa/enable", 'enable')->middleware('not-impersonating');
+        Route::post("2fa/disable", 'disable')->middleware('not-impersonating');
     });
+});
+
+/**
+ * Reference data: reads are open (above), writes are for system admins only.
+ */
+Route::middleware(['auth:api', 'system-admin'])->group(function () {
+    Route::apiResource('banks', BankController::class)->except(['index', 'show']);
+    Route::apiResource('countries', CountryController::class)->except(['index', 'show']);
+    Route::apiResource('currencies', CurrencyController::class)->except(['index', 'show']);
+    Route::apiResource('permissions', PermissionController::class)->except(['index', 'show']);
+    Route::apiResource('organisation_types', OrganisationTypeController::class)->except(['index', 'show']);
+    Route::apiResource('payment_platforms', PaymentPlatformController::class)->except(['index', 'show']);
+    Route::apiResource('subscription_types', SubscriptionTypeController::class)->except(['index', 'show']);
+    Route::apiResource('system_settings', ControllersSystemSettingController::class)->except(['index', 'show']);
+    Route::apiResource('system_setting_category', SystemSettingCategoryController::class)->except(['index', 'show']);
+    Route::apiResource('transaction_types', TransactionTypeController::class)->except(['index', 'show']);
 });
 
 /**
@@ -248,7 +268,7 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
     });
 
     Route::post('organisation_accounts/{organisationAccount}/activations', AccountActivationController::class);
-    Route::post('organisation_accounts/{organisationAccount}/password_changes', AccountPasswordChangeController::class);
+    Route::post('organisation_accounts/{organisationAccount}/password_changes', AccountPasswordChangeController::class)->middleware('not-impersonating');
 
     Route::apiResource('organisation_accounts', OrganisationAccountController::class);
     Route::apiResource('organisation_branches', OrganisationBranchController::class);
@@ -345,3 +365,36 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
 
 // Allow for SSE notifications subscription
 Route::get('notifications/subscribe/{member_id}', [NotificationController::class, 'subscribe']);
+
+/**
+ * Platform administration. No multi-tenant: the X-Tenant-Id header is ignored here.
+ */
+Route::prefix('admin')->middleware(['auth:api', 'system-admin'])->group(function () {
+    Route::post('server_logs/link', [\App\Http\Controllers\Admin\ServerLogController::class, 'link']);
+
+    Route::get('stats', [Admin\StatsController::class, 'index']);
+
+    Route::get('organisations', [Admin\OrganisationController::class, 'index']);
+    Route::get('organisations/{id}', [Admin\OrganisationController::class, 'show']);
+    Route::put('organisations/{id}', [Admin\OrganisationController::class, 'update']);
+    Route::delete('organisations/{id}', [Admin\OrganisationController::class, 'destroy']);
+    Route::post('organisations/{id}/activation', [Admin\OrganisationController::class, 'activation']);
+    Route::post('organisations/{id}/subscription', [Admin\OrganisationController::class, 'subscription']);
+    Route::post('organisations/{id}/sms_credits', [Admin\OrganisationController::class, 'smsCredits']);
+
+    Route::get('member_accounts', [Admin\MemberAccountController::class, 'index']);
+    Route::get('member_accounts/{id}', [Admin\MemberAccountController::class, 'show']);
+    Route::put('member_accounts/{id}', [Admin\MemberAccountController::class, 'update']);
+    Route::delete('member_accounts/{id}', [Admin\MemberAccountController::class, 'destroy']);
+    Route::post('member_accounts/{id}/password_reset', [Admin\MemberAccountController::class, 'passwordReset']);
+
+    Route::get('invoices', [Admin\InvoiceController::class, 'index']);
+    Route::get('invoices/{id}', [Admin\InvoiceController::class, 'show']);
+    Route::post('invoices/{id}/payments', [Admin\InvoiceController::class, 'recordPayment']);
+    Route::delete('invoices/{id}', [Admin\InvoiceController::class, 'destroy']);
+    Route::get('payment_types', [Admin\InvoiceController::class, 'paymentTypes']);
+
+    Route::post('impersonations/{memberAccount}', [Admin\ImpersonationController::class, 'store']);
+    Route::get('activity_logs/search', [ActivityLogController::class, 'search']);
+    Route::get('activity_logs/log_groups', [ActivityLogController::class, 'logGroups']);
+});

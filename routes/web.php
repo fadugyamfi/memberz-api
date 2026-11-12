@@ -11,21 +11,19 @@
 |
 */
 
-use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Admin\ServerLogController;
 use App\Http\Controllers\CsvController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-// TODO: create a support.memberz.org domain and put all the web routes behind
-// an authentication system
-// Route::prefix('jobs')->group(function () {
-//     Route::queueMonitor();
-// });
+Route::get('admin/logs/login/{account}', [ServerLogController::class, 'login'])
+    ->middleware('signed')->name('admin.logs.login');
 
-Route::get('logs', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
+Route::get('logs', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index'])
+    ->middleware('system-admin-web');
 
-Route::get('/activities', [ActivityLogController::class, 'logs']);
+// /activities removed: replaced by the Activity page in the portal (task 12)
 
 // Route::get('/csv', [CsvController::class, 'index']);

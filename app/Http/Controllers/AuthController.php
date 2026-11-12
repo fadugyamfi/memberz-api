@@ -191,6 +191,13 @@ class AuthController extends Controller
     {
         /** @var \App\Models\MemberAccount $account */
         $account = Auth::user();
+
+        if ($impersonatorId = Auth::payload()->get('impersonator_id')) {
+            if ($admin = MemberAccount::find($impersonatorId)) {
+                $this->authLogger->logImpersonationEnd($admin, $account);
+            }
+        }
+
         $this->authLogger->logLogout($account);
 
         Auth::logout();
