@@ -58,13 +58,13 @@ class MemberAccountController extends AdminController
             'active' => 'sometimes|boolean',
             'email_2fa' => 'sometimes|boolean',
             'timezone' => 'nullable|string',
-            'member' => 'sometimes|array',
+            'member' => 'sometimes|nullable|array',
         ]);
 
         // Never password, pass_salt or is_system_admin.
         $account->fill(Arr::only($data, ['username', 'mobile_number', 'active', 'email_2fa', 'timezone']))->save();
 
-        $memberInput = Arr::except(Arr::only($request->input('member', []), (new Member)->getFillable()), ['active']);
+        $memberInput = Arr::except(Arr::only(($request->input('member') ?? []), (new Member)->getFillable()), ['active']);
         if ($memberInput && $account->member) {
             $account->member->update($memberInput);
         }

@@ -14,7 +14,14 @@ use Illuminate\Validation\Rule;
 
 class OrganisationController extends AdminController
 {
-    private const WITH = ['activeSubscription.subscriptionType', 'smsAccount', 'creator.member', 'organisationType'];
+    /** Plans may be inactive/legacy, and SubscriptionType hides those by default, so drop its scopes. */
+    private function with(): array
+    {
+        return [
+            'activeSubscription.subscriptionType' => fn ($q) => $q->withoutGlobalScopes(),
+            'smsAccount', 'creator.member', 'organisationType',
+        ];
+    }
 
     /** The global notTrashed scope also hides inactive orgs, so drop it and filter trashed explicitly. */
     private function query()
@@ -24,7 +31,7 @@ class OrganisationController extends AdminController
 
     public function index(Request $request)
     {
-        $q = $this->query()->with(self::WITH)->orderByDesc('created');
+        $q = $this->query()->with($this->with())->orderByDesc('created');
 
         if ($term = $request->input('term')) {
             $q->where(fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('slug', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
@@ -43,11 +50,12 @@ class OrganisationController extends AdminController
 
     public function show(int $id)
     {
-        $org = $this->query()->with(self::WITH)->findOrFail($id);
+        $org = $this->query()->with($this->with())->findOrFail($id);
         $org->load([
             'organisationAccounts.memberAccount.member',
             'organisationAccounts.organisationRole',
             'activeSubscription.organisationInvoice',
+            'activeSubscription.subscriptionType'
         ]);
 
         return new JsonResource($org);
@@ -80,7 +88,7 @@ class OrganisationController extends AdminController
 
         $this->audit($org, 'organisation.updated', "Updated organisation {$org->name}", $data);
 
-        return new JsonResource($org->load(self::WITH));
+        return new JsonResource($org->load($this->with()));
     }
 
     /** Sets organisations.active only: seats are deliberately not cascaded. */
@@ -93,7 +101,7 @@ class OrganisationController extends AdminController
         $this->audit($org, $data['active'] ? 'organisation.activated' : 'organisation.deactivated',
             ($data['active'] ? 'Activated' : 'Deactivated') . " organisation {$org->name}", $data);
 
-        return new JsonResource($org->load(self::WITH));
+        return new JsonResource($org->load($this->with()));
     }
 
     public function destroy(int $id)
@@ -146,7 +154,7 @@ class OrganisationController extends AdminController
 
         $this->audit($sub, 'organisation.subscription_changed', "Changed subscription of organisation {$org->name}", $data);
 
-        return new JsonResource($this->query()->with(self::WITH)->findOrFail($id));
+        return new JsonResource($this->query()->with($this->with())->findOrFail($id));
     }
 
     public function smsCredits(Request $request, int $id)

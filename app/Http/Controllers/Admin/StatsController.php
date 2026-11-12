@@ -28,9 +28,9 @@ class StatsController extends AdminController
                 ->join('organisations as o', 'o.id', '=', 's.organisation_id')
                 ->join('subscription_types as t', 't.id', '=', 's.subscription_type_id')
                 ->where('s.current', 1)->where('o.active', 1)->where('o.trashed', 0)
-                ->groupBy('s.subscription_type_id', 't.name', 't.capacity')
-                ->orderBy('t.capacity')
-                ->get(['s.subscription_type_id', 't.name', DB::raw('count(*) as count')]),
+                ->groupBy('s.subscription_type_id', 't.name', 't.description', 't.active', 't.capacity')
+                ->orderBy('t.active', 'desc')->orderBy('t.capacity')
+                ->get(['s.subscription_type_id', 't.name', 't.description', 't.active', DB::raw('count(*) as count')]),
             'sms' => [
                 'instant' => DB::table('module_sms_account_instant_messages')->where('sent', 1)->count(),
                 'broadcast_pages' => (int) DB::table('module_sms_account_broadcasts')->sum('sent_pages'),
