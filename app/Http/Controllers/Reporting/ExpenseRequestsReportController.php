@@ -74,8 +74,8 @@ class ExpenseRequestsReportController
             'by_type' => $byType,
             'pending' => $pending,
             'turnaround' => [
-                'approved_count' => count($approvedDays),
-                'avg_days_to_approve' => count($approvedDays) ? round(array_sum($approvedDays) / count($approvedDays), 1) : 0,
+                'approved_count' => \count($approvedDays),
+                'avg_days_to_approve' => \count($approvedDays) ? round(\array_sum($approvedDays) / \count($approvedDays), 1) : 0,
             ],
         ];
     }

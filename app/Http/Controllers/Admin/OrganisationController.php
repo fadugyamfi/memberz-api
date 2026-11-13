@@ -31,16 +31,21 @@ class OrganisationController extends AdminController
 
     public function index(Request $request)
     {
-        $q = $this->query()->with($this->with())->orderByDesc('created');
+        $q = $this->query()
+            ->with($this->with())
+            ->withCount(['organisationAccounts', 'organisationMembers'])
+            ->orderByDesc('organisation_members_count');
 
         if ($term = $request->input('term')) {
             $q->where(fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('slug', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
         }
+
         foreach (['active', 'verified'] as $flag) {
             if ($request->filled($flag)) {
                 $q->where($flag, (int) $request->input($flag));
             }
         }
+        
         if ($typeId = $request->input('subscription_type_id')) {
             $q->whereHas('activeSubscription', fn ($s) => $s->where('subscription_type_id', $typeId));
         }
@@ -148,7 +153,7 @@ class OrganisationController extends AdminController
             }
         } else {
             $sub = $org->activeSubscription;
-            abort_unless($sub, 422, 'Organisation has no current subscription');
+            abort_unless($sub !== null, 422, 'Organisation has no current subscription');
             $sub->forceFill(['end_dt' => $endDt])->save();
         }
 

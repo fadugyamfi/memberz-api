@@ -212,7 +212,7 @@ class IncomeAndExpenditureReportController {
             $period = (string) $row['period'];
             unset($row['period']);
 
-            if (! array_key_exists($period, $groupedRows)) {
+            if (! \array_key_exists($period, $groupedRows)) {
                 $groupedRows[$period] = [];
             }
 
