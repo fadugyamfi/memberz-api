@@ -115,7 +115,8 @@ class OrganisationMember extends ApiModel
                     $join->on('omcs.organisation_member_category_id', '=', 'omc.id')
                         ->on('omcs.organisation_id', '=', 'omc.organisation_id')
                         ->where('omcs.member_category_setting_id', OrganisationMemberCategorySetting::BIRTHDAY_FEATURES)
-                        ->where('omcs.active', 1);
+                        ->where('omcs.active', 1) // Ensure the setting is active
+                        ->where('omcs.value', 1); // Ensure the setting is enabled
                 })
                 ->where('omc.active', 1)
                 ->when($organisation_id, function($cquery) use($organisation_id) {
