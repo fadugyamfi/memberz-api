@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class SystemSettingController extends ApiController
 {
     public function __construct(SystemSetting $systemSetting) {
-        parent::__construct($systemSetting);
+        parent::__construct($systemSetting, '');
     }
 }

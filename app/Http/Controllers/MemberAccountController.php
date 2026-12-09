@@ -16,7 +16,7 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class MemberAccountController extends ApiController
 {
     public function __construct(MemberAccount $memberAccount) {
-        parent::__construct($memberAccount);
+        parent::__construct($memberAccount, '');
     }
 
     /**

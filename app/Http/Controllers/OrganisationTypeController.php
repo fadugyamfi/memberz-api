@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class OrganisationTypeController extends ApiController
 {
     public function __construct(OrganisationType $type) {
-        parent::__construct($type);
+        parent::__construct($type, '');
     }
 }

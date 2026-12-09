@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class ContributionTypeController extends ApiController
 {
     public function __construct(ContributionType $ContributionType) {
-        parent::__construct($ContributionType);
+        parent::__construct($ContributionType, '');
     }
 }

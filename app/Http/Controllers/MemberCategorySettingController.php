@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class MemberCategorySettingController extends ApiController
 {
     public function __construct(MemberCategorySetting $memberCategorySetting) {
-        parent::__construct($memberCategorySetting);
+        parent::__construct($memberCategorySetting, '');
     }
 }

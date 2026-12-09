@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class MemberRelationTypeController extends ApiController
 {
     public function __construct(MemberRelationType $memberRelationType) {
-        parent::__construct($memberRelationType);
+        parent::__construct($memberRelationType, '');
     }
 }

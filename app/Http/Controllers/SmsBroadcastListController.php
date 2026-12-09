@@ -13,7 +13,7 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class SmsBroadcastListController extends ApiController
 {
     public function __construct(SmsBroadcastList $broadcastList) {
-        parent::__construct($broadcastList);
+        parent::__construct($broadcastList, '');
     }
 
     public function filters(SmsBroadcastListFilterService $filterService) {
