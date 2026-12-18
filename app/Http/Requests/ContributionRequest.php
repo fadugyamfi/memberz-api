@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ContributionReceiptSetting;
+use Illuminate\Validation\Rule;
 use LaravelApiBase\Http\Requests\ApiRequest;
 
 /**
@@ -23,6 +25,7 @@ use LaravelApiBase\Http\Requests\ApiRequest;
  * @bodyParam active boolean Active: Example: true
  * @bodyParam receipt_no string required Receipt no. Example: 010010
  * @bodyParam receipt_dt date required  Receipt date. Example: 2020-01-01
+ * @bodyParam counted_by string Who counted the cash received. Required on create when the organisation setting is on. Example: J. Mensah
  */
 class ContributionRequest extends ApiRequest
 {
@@ -61,6 +64,13 @@ class ContributionRequest extends ApiRequest
             'amount' => 'required|numeric',
             'receipt_no' => 'nullable|string|max:50',
             'receipt_dt' => 'nullable|date',
+            // Only enforced on create, so old receipts without a value can still be edited.
+            'counted_by' => [
+                Rule::requiredIf(fn () => $this->isMethod('post')
+                    && !$this->module_contribution_receipt_id
+                    && ContributionReceiptSetting::first()?->require_counted_by),
+                'nullable', 'string', 'max:255'
+            ],
             'active' => 'nullable|boolean',
             'send_sms' => 'required|boolean'
         ];

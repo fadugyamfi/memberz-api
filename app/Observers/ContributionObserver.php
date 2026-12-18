@@ -32,7 +32,12 @@ class ContributionObserver
             return;
         }
 
-        $receipt = $this->createReceipt($contribution);
+        $receipt = $this->contributionService->resolveReceipt(
+            $contribution->organisation_id,
+            request()->receipt_no,
+            request()->receipt_dt,
+            request()->counted_by
+        );
 
         $contribution->module_contribution_receipt_id = $receipt->id;
     }
@@ -50,9 +55,24 @@ class ContributionObserver
 
         $this->contributionService->generateContributionSummary($contribution);
 
+        if( $contribution->deferSmsNotification ) {
+            return;
+        }
+
         // attempt sending an sms notification. Will cancel out if conditions are not met
         if( $contribution->shouldSendSmsNotification && $contribution->isMemberSpecific() ) {
             SendSMSReceipt::dispatchSync($contribution, Auth::user());
+        }
+    }
+
+    /**
+     * Eloquent skips `updated` when no column of the contribution itself changed, which is the
+     * case when an edit only touches receipt-level fields (receipt date/number, counted_by).
+     * `saved` always fires, so run the same receipt sync for those no-op saves.
+     */
+    public function saved(Contribution $contribution) {
+        if( !$contribution->wasRecentlyCreated && !$contribution->wasChanged() ) {
+            $this->updated($contribution);
         }
     }
 
@@ -74,7 +94,7 @@ class ContributionObserver
             ->unique(fn ($c) => implode('-', $c));
 
         // Only overwrite what the request actually sent; a partial update must not null the receipt.
-        $receipt->fill(array_filter(request()->only(['receipt_dt', 'receipt_no']), fn ($v) => $v !== null));
+        $receipt->fill(array_filter(request()->only(['receipt_dt', 'receipt_no', 'counted_by']), fn ($v) => $v !== null));
         $receipt->save();
 
         $dates = collect([$oldDt, $receipt->receipt_dt])
@@ -91,32 +111,6 @@ class ContributionObserver
 
     public function deleted(Contribution $contribution) {
         $this->contributionService->generateContributionSummary($contribution);
-    }
-
-    private function createReceipt(Contribution $contribution){
-        $receiptSettings = ContributionReceiptSetting::first();
-        $receipt_no = $receiptSettings->receipt_mode == 'auto' ? $receiptSettings->nextReceiptNo() : request()->receipt_no;
-        $receipt_dt = request()->receipt_dt ?? date('Y-m-d');
-        $adminAccount = Auth::user()?->tenantAccount;
-
-        $receipt = ContributionReceipt::firstOrCreate([
-            'receipt_no' => $receipt_no,
-            'receipt_dt' => $receipt_dt,
-            'organisation_id' => $contribution->organisation_id,
-        ],[
-            'organisation_account_id' => $adminAccount?->id,
-            'active' => true
-        ]);
-
-        if( !$receipt ) {
-            throw new Exception('Receipt generation failure');
-        }
-
-        if( $receipt->wasRecentlyCreated && $receiptSettings->receipt_mode == 'auto') {
-            $receiptSettings->incrementCounter();
-        }
-
-        return $receipt;
     }
 
     private function shouldSendSmsNotification() {

@@ -20,6 +20,8 @@ class ContributionResource extends JsonResource
             'member_name' => $this->organisationMember?->member?->name,
             'payment_type' => $this->contributionPaymentType?->name,
             'currency_code' => $this->currency?->currency_code,
+            'receipt_id' => $this->module_contribution_receipt_id,
+            'counted_by' => $this->contributionReceipt?->counted_by,
             'receipt_no' => $this->contributionReceipt?->receipt_no,
             'receipt_dt' => $this->contributionReceipt?->receipt_dt?->format('Y-m-d'),
             'month_name' => date('F', strtotime("2021-{$this->month}-01")),

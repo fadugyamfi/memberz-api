@@ -58,6 +58,9 @@ class Contribution extends ApiModel
 
     public $shouldSendSmsNotification = false;
 
+    /** Set by batch creation so SMS goes out only after the whole batch is committed. */
+    public $deferSmsNotification = false;
+
     public function organisation() {
         return $this->belongsTo(Organisation::class);
     }

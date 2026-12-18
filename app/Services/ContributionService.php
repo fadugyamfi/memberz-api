@@ -4,17 +4,45 @@ namespace App\Services;
 
 use App\Models\Contribution;
 use App\Models\ContributionReceipt;
+use App\Models\ContributionReceiptSetting;
 use App\Models\ContributionSummary;
 use App\Models\ContributionType;
 use App\Models\Currency;
 use App\Models\Expenditure\Expense;
 use App\Models\SmsAccountMessage;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use NunoMazer\Samehouse\Facades\Landlord;
 
 class ContributionService
 {
+    /**
+     * Find or create the receipt for a new contribution (or batch of them).
+     * In auto mode the number comes from the org counter, which is locked for the
+     * duration of the surrounding transaction so concurrent saves cannot reuse a number.
+     */
+    public function resolveReceipt(int $organisationId, ?string $manualReceiptNo, ?string $receiptDt, ?string $countedBy = null): ContributionReceipt {
+        $settings = ContributionReceiptSetting::lockForUpdate()->first();
+        $receiptNo = $settings->receipt_mode == 'auto' ? $settings->nextReceiptNo() : $manualReceiptNo;
+
+        $receipt = ContributionReceipt::firstOrCreate([
+            'receipt_no' => $receiptNo,
+            'receipt_dt' => $receiptDt ?? date('Y-m-d'),
+            'organisation_id' => $organisationId,
+        ], [
+            'organisation_account_id' => Auth::user()?->tenantAccount?->id,
+            'counted_by' => $countedBy,
+            'active' => true
+        ]);
+
+        if( $receipt->wasRecentlyCreated && $settings->receipt_mode == 'auto' ) {
+            $settings->incrementCounter();
+        }
+
+        return $receipt;
+    }
+
     /**
      * Get Available Years
      */

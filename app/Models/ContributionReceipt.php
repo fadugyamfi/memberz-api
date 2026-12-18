@@ -23,7 +23,7 @@ class ContributionReceipt extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'receipt_no', 'receipt_dt', 'organisation_account_id', 'created', 'modified', 'active'];
+    protected $fillable = ['organisation_id', 'receipt_no', 'receipt_dt', 'counted_by', 'organisation_account_id', 'created', 'modified', 'active'];
 
     /**
      * The attributes excluded from the model's JSON form.

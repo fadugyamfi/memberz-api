@@ -13,6 +13,7 @@ use LaravelApiBase\Http\Requests\ApiRequest;
  * @bodyParam receipt_counter numeric
  * @bodyParam default_currency numeric default currency id
  * @bodyParam sms_notify boolean
+ * @bodyParam require_counted_by boolean Require "Counted By" when recording income
  */
 class ContributionReceiptSettingRequest extends ApiRequest
 {
@@ -44,7 +45,8 @@ class ContributionReceiptSettingRequest extends ApiRequest
             'receipt_postfix' => 'nullable|string|max:30',
             'receipt_counter' => 'required|numeric',
             'default_currency' => 'nullable|numeric|exists:currencies,id',
-            'sms_notify' => 'nullable|boolean'
+            'sms_notify' => 'nullable|boolean',
+            'require_counted_by' => 'nullable|boolean'
         ];
     }
 }

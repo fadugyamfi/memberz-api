@@ -319,6 +319,7 @@ Route::middleware(['auth:api', 'multi-tenant'])->group(function () {
     Route::apiResource('sms_broadcast_lists', SmsBroadcastListController::class);
 
     Route::get('contributions/available_years', [ContributionController::class, 'getAvailableContributionYears']);
+    Route::post('contributions/batch', [ContributionController::class, 'batch']);
     Route::apiResource('contribution_types', ContributionTypeController::class);
     Route::apiResource('contribution_payment_types', ContributionPaymentTypeController::class);
     Route::apiResource('contributions', ContributionController::class);

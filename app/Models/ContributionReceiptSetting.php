@@ -24,7 +24,7 @@ class ContributionReceiptSetting extends ApiModel
      *
      * @var array
      */
-    protected $fillable = ['organisation_id', 'receipt_mode', 'receipt_prefix', 'receipt_postfix', 'receipt_counter', 'default_currency', 'sms_notify', 'created', 'modified'];
+    protected $fillable = ['organisation_id', 'receipt_mode', 'receipt_prefix', 'receipt_postfix', 'receipt_counter', 'default_currency', 'sms_notify', 'require_counted_by', 'created', 'modified'];
 
     /**
      * The attributes excluded from the model's JSON form.
@@ -38,7 +38,7 @@ class ContributionReceiptSetting extends ApiModel
      *
      * @var array
      */
-    protected $casts = ['sms_notify' => 'boolean'];
+    protected $casts = ['sms_notify' => 'boolean', 'require_counted_by' => 'boolean'];
 
     /**
      * The attributes that should be mutated to dates.
@@ -69,8 +69,13 @@ class ContributionReceiptSetting extends ApiModel
         return $this->currency?->currency_code;
     }
 
+    /** The column is NOT NULL; a client that never set the flag sends null, which means "off". */
+    public function setRequireCountedByAttribute($value): void {
+        $this->attributes['require_counted_by'] = (bool) $value;
+    }
+
     public function nextReceiptNo() {
-        return $this->receipt_prefix . $this->receipt_counter . $this->receipt_suffix;
+        return $this->receipt_prefix . $this->receipt_counter . $this->receipt_postfix;
     }
 
     public function incrementCounter() {
