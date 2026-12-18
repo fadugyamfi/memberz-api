@@ -14,9 +14,16 @@ class TagManagementTask1Test extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        \Illuminate\Support\Facades\Mail::fake();
+    }
+
     public function test_members_can_be_tagged_and_filtered_by_tags(): void
     {
-        $organisation = Organisation::factory()->create();
+        $user = \App\Models\MemberAccount::factory()->create();
+        $organisation = Organisation::factory()->create(['member_account_id' => $user->id]);
         $category = OrganisationMemberCategory::factory()->create([
             'organisation_id' => $organisation->id,
         ]);

@@ -14,7 +14,7 @@ class NotificationController extends ApiController
 
     public function __construct(Notification $notification)
     {
-        parent::__construct($notification);
+        parent::__construct($notification, '');
     }
 
     /**

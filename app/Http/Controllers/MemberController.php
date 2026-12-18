@@ -14,7 +14,7 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class MemberController extends ApiController
 {
     public function __construct(Member $member) {
-        parent::__construct($member);
+        parent::__construct($member, '');
     }
 
     /**

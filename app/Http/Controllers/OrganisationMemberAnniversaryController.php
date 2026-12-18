@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class OrganisationMemberAnniversaryController extends ApiController
 {
     public function __construct(OrganisationMemberAnniversary $organisationMemberAnniversary) {
-        parent::__construct($organisationMemberAnniversary);
+        parent::__construct($organisationMemberAnniversary, '');
     }
 }

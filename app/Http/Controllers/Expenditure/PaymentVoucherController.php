@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class PaymentVoucherController extends ApiController
 {
     public function __construct(PaymentVoucher $paymentVoucher) {
-        parent::__construct($paymentVoucher);
+        parent::__construct($paymentVoucher, '');
     }
 }

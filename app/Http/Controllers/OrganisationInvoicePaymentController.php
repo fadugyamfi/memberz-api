@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class OrganisationInvoicePaymentController extends ApiController
 {
     public function __construct(OrganisationInvoicePayment $organisationInvoicePayment) {
-        parent::__construct($organisationInvoicePayment);
+        parent::__construct($organisationInvoicePayment, '');
     }
 }

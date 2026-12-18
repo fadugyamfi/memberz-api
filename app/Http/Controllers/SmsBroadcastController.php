@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class SmsBroadcastController extends ApiController
 {
     public function __construct(SmsBroadcast $broadcast) {
-        parent::__construct($broadcast);
+        parent::__construct($broadcast, '');
     }
 }

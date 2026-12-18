@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class ExpenseTypeController extends ApiController
 {
     public function __construct(ExpenseType $expenseType) {
-        parent::__construct($expenseType);
+        parent::__construct($expenseType, '');
     }
 }

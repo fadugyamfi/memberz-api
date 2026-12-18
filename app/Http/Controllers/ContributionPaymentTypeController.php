@@ -11,6 +11,6 @@ use LaravelApiBase\Http\Controllers\ApiController;
 class ContributionPaymentTypeController extends ApiController
 {
     public function __construct(ContributionPaymentType $paymentType) {
-        parent::__construct($paymentType);
+        parent::__construct($paymentType, '');
     }
 }

@@ -19,7 +19,7 @@ class OrganisationSubscriptionController extends ApiController
         OrganisationSubscription $organisationSubscription,
         SubscriptionManagementService $subscriptionManager
     ) {
-        parent::__construct($organisationSubscription);
+        parent::__construct($organisationSubscription, '');
 
         $this->subscriptionManager = $subscriptionManager;
     }

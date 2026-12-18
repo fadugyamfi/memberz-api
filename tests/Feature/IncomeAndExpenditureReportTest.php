@@ -27,14 +27,16 @@ class IncomeAndExpenditureReportTest extends TestCase
         ]);
         $membership = OrganisationMember::factory()->recycle(collect([$organisation, $user->member]))->create();
         $type = ContributionType::factory()->recycle($organisation)->create(['name' => 'Tithe']);
-        $receipt = ContributionReceipt::factory()->recycle($organisation)->create([
-            'organisation_account_id' => $organisation->organisationAccounts()->first()?->id,
-        ]);
 
         $year = 2025;
         $currencyId = 80;
 
         foreach ([[1, 100], [3, 250]] as [$month, $amount]) {
+            // income is bucketed by receipt date, so each contribution gets a receipt dated in its month
+            $receipt = ContributionReceipt::factory()->recycle($organisation)->create([
+                'receipt_dt' => sprintf('%d-%02d-15', $year, $month),
+                'organisation_account_id' => $organisation->organisationAccounts()->first()?->id,
+            ]);
             Contribution::factory()->recycle(collect([$organisation, $receipt, $membership, $type]))->create([
                 'year' => $year, 'month' => $month, 'amount' => $amount, 'currency_id' => $currencyId,
             ]);
@@ -42,7 +44,7 @@ class IncomeAndExpenditureReportTest extends TestCase
 
         $expenseType = ExpenseType::create(['organisation_id' => $organisation->id, 'name' => 'Rent']);
         $account = ExpenseAccount::create([
-            'organisation_id' => $organisation->id, 'name' => 'Main', 'account_type' => 'Cash',
+            'organisation_id' => $organisation->id, 'name' => 'Main', 'account_type' => 'Other',
             'balance' => 0, 'currency_id' => $currencyId,
         ]);
 

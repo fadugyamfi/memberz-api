@@ -21,8 +21,7 @@ class SendWeeklyReEngagementEmailsCommandTest extends TestCase
     {
         parent::setUp();
 
-        DB::table('organisation_types')->insert([
-            'id' => 1,
+        DB::table('organisation_types')->updateOrInsert(['id' => 1], [
             'name' => 'Test Type',
             'organisation_count' => 0,
         ]);

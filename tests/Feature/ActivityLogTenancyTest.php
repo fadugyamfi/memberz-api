@@ -23,6 +23,10 @@ class ActivityLogTenancyTest extends TestCase
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
+        // creating organisations leaves the last one (B) as the active tenant, which hides the user's account on A
+        // from MultiTenant's membership check; point it back at A, the tenant these requests target
+        \NunoMazer\Samehouse\Facades\Landlord::addTenant($a);
+
         return [$user, $a, $b];
     }
 

@@ -54,7 +54,7 @@ return [
          * Exclude these routes even if they matched the rules above.
          * The route can be referenced by name or path here. Wildcards are supported.
          */
-        'exclude' => [],
+        'exclude' => ['api/notifications/subscribe/*'], // endless SSE stream, Scribe's GET response call never returns
         /*
          * Settings to be applied to all the matched routes in this group when generating documentation
          */
@@ -297,7 +297,6 @@ INTRO
         ],
         'urlParameters' => [
             Strategies\UrlParameters\GetFromLaravelAPI::class,
-            Strategies\UrlParameters\GetFromLumenAPI::class,
             Strategies\UrlParameters\GetFromUrlParamTag::class,
         ],
         'queryParameters' => [
@@ -306,8 +305,12 @@ INTRO
             Strategies\QueryParameters\GetFromQueryParamTag::class,
         ],
         'headers' => [
-            Strategies\Headers\GetFromRouteRules::class,
             Strategies\Headers\GetFromHeaderTag::class,
+            Strategies\StaticData::withSettings(data: [
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+                'X-Tenant-ID' => '{{tenant_id}}',
+            ]),
         ],
         'bodyParameters' => [
             Strategies\BodyParameters\GetFromFormRequest::class,
