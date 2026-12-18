@@ -200,7 +200,7 @@ class SmsBroadcast extends ApiModel
         return $attempt['status'] == 'failed' 
             && str_contains($attempt['reason'], self::INSUFFICIENT_CREDITS_FAILURE_REASON) 
             && isset($attempt['attempted_at']) 
-            && now()->diffInMinutes( Carbon::parse($attempt['attempted_at']) ) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 24 hours
+            && Carbon::parse($attempt['attempted_at'])->diffInMinutes(now()) < (60 * self::RESCHEDULE_HOURS_ON_FAILURE); // 24 hours
      }
 
      /**

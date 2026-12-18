@@ -43,7 +43,7 @@ class MultiTenant
             $organisation = Organisation::where('uuid', $tenantId)->first();
 
             if( !$organisation || !collect($organisation_ids)->contains($organisation->id) ) {
-                return abort(404, __('auth.multi-tenant.not-permitted', ['org_name' => $organisation->name]));
+                return abort(404, __('auth.multi-tenant.not-permitted', ['org_name' => $organisation?->name ?? $tenantId]));
             }
 
             Landlord::addTenant($organisation);
